@@ -14,17 +14,19 @@ using std::srand;
 using std::time;
 
 
-void GameLoop(RenderWindow& window, Event& event, Snake& snake, GameTime& gameTime, UI ui)
+void GameLoop(RenderWindow& window, Event& event, Snake& snake, GameTime& gameTime, UI& ui)
 {
     DrawScreenGrid(window);
     snake.LoadTexturesOfSnake();
-    snake.SpawnSnakeFood();
+    ui.LoadScoreFontAndSetIt();
+    ui.LoadTextureFromDiskOfScoreBoard();
+
     snake.MoveSnakeHead(event, gameTime);
     snake.HasFoodEaten();
     snake.PlayAnimationForSnakeHead(gameTime);
     snake.DrawSnake(window);
+    snake.SpawnSnakeFood();
 
-    ui.LoadTextureFromDiskOfScoreBoard();
     ui.ChangeScore(snake);
     ui.MoveScoreBoardInTheScreenAndDrawThem(window, snake);
     ui.RefreshClock();

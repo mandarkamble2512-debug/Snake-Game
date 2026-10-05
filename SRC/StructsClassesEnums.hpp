@@ -1,5 +1,6 @@
 #pragma once
 #include <SFML/Graphics.hpp>
+#include <SFML/Graphics/Font.hpp>
 #include <SFML/Graphics/RectangleShape.hpp>
 #include <SFML/Graphics/RenderWindow.hpp>
 #include <SFML/Graphics/Shape.hpp>
@@ -26,6 +27,7 @@ using sf::Clock;
 using sf::Time;
 using sf::microseconds;
 using sf::seconds;
+using sf::Font;
 using std::cout;
 using std::vector;
 using std::string;
@@ -404,14 +406,12 @@ struct Snake
     {
         if (HasSnakeFoodEaten) 
         {
-            short RandomXCord = rand() % 21;
-            short RandYCord = rand() % 21;
-            cout << RandomXCord << " " << RandYCord << "\n";
-            cout << CurrentScore << "\n";
+            short RandomXCord = rand() % 20;
+            short RandYCord = rand() % 20;
             if (SnakeHead.getPosition() != Vector2f((RandomXCord * 32) + 16, (RandYCord * 32) + 16) && SnakeTail.getPosition() != Vector2f((RandomXCord * 32) + 16, (RandYCord * 32) + 16)) 
             {
-            SnakeFood.setPosition(Vector2f((RandomXCord * 32) + 16, (RandYCord * 32) + 16));
-            HasSnakeFoodEaten = false;
+                SnakeFood.setPosition(Vector2f((RandomXCord * 32) + 16, (RandYCord * 32) + 16));
+                HasSnakeFoodEaten = false;
             }
         }
     }
@@ -429,16 +429,21 @@ struct Snake
 struct UI 
 {
     bool HasScoreBoardTextureLoaded = false;
+    bool HasScoreFontLoded = false;
     RectangleShape ScoreBoard;
     Texture ScoreBoardTexture;
     Text Score;
+    Font ScoreFont;
     Clock ClockForScoreBoard;
 
     UI () 
     {
         ScoreBoard.setSize(Vector2f(96, 32));
         ScoreBoard.setOrigin(Vector2f(48, 16));
-        ScoreBoard.setPosition(Vector2f(48, -16));
+        ScoreBoard.setPosition(Vector2f(48, 16));
+
+        Score.setPosition(Vector2f(0, -5));
+        Score.setStyle(sf::Text::Bold);
 
         ClockForScoreBoard.restart();
     }
@@ -458,11 +463,8 @@ struct UI
 
     void MoveScoreBoardInTheScreenAndDrawThem (RenderWindow& window, Snake& snake)
     {
-        if (snake.SnakeHead.getPosition().x != 0) 
+        if (snake.SnakeHead.getPosition().y != 0) 
         {
-            ScoreBoard.setPosition(Vector2f(48, 16));
-            Score.setPosition(Vector2f(0, 0));
-
             window.draw(ScoreBoard);
             window.draw(Score);
         }
@@ -481,9 +483,27 @@ struct UI
             {
                 HasScoreBoardTextureLoaded = true;
                 cout << "Texture from ./Assets/UI/ScoreBoard.png is loaded properly\n";
+                cout << HasScoreBoardTextureLoaded << "\n";
                 ScoreBoard.setTexture(&ScoreBoardTexture);
             }
         }
-        return;
+        return; 
+    }
+
+    void LoadScoreFontAndSetIt ()
+    {
+        if (!HasScoreFontLoded)
+        {
+            if (!ScoreFont.loadFromFile("./Assets/UI/HomeVideo.ttf"))
+            {
+                cout << "Score Font Could Not Load Properly\n";
+            }
+            else 
+            {
+                cout << "Score Font Was Loded Properly\n";
+                HasScoreFontLoded = true;
+                Score.setFont(ScoreFont);
+            }
+        }
     }
 };
