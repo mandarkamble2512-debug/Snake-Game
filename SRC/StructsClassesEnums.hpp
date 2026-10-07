@@ -1,5 +1,6 @@
 #pragma once
 #include <SFML/Graphics.hpp>
+#include <SFML/Graphics/Color.hpp>
 #include <SFML/Graphics/Font.hpp>
 #include <SFML/Graphics/RectangleShape.hpp>
 #include <SFML/Graphics/RenderWindow.hpp>
@@ -125,7 +126,9 @@ struct Snake
     3 denotes towards Y
     */
     RectangleShape SnakeHead;
+    RectangleShape SnakeBackHead;
     RectangleShape SnakeTail;
+    RectangleShape SnakeBackTail;
     RectangleShape SnakeFood;
     Texture SnakeFoodTexture;
     array<RectangleShape, 396> SnakeBody;
@@ -139,10 +142,20 @@ struct Snake
         SnakeHead.setPosition(Vector2f(16, 16));
         SnakeHead.setOrigin(Vector2f(16, 16));
 
+        SnakeBackHead.setSize(Vector2f(32, 32));
+        SnakeBackHead.setFillColor(Color(72, 118, 236));
+        SnakeBackHead.setOrigin(16, 16);
+        SnakeBackHead.setPosition(Vector2f(16, 16));
+
         SnakeTail.setSize(Vector2f(32, 32));
         SnakeTail.setFillColor(Color(72, 118, 236));
-        SnakeTail.setOrigin(16, 16);
-        SnakeTail.setPosition(Vector2f(-16, -16));
+        SnakeTail.setOrigin(Vector2f(16, 16));
+        SnakeTail.setPosition(Vector2f(16, 16));
+
+        SnakeBackTail.setSize(Vector2f(32, 32));
+        SnakeBackTail.setFillColor(Color(72, 118, 236));
+        SnakeBackTail.setOrigin(Vector2f(16, 16));
+        SnakeBackTail.setPosition(Vector2f(16, 16));
 
         SnakeFood.setSize(Vector2f(32, 32));
         SnakeFood.setFillColor(Color(255, 0, 0));
@@ -159,7 +172,7 @@ struct Snake
         // }    
         window.draw(SnakeFood);
         window.draw(SnakeHead);
-        window.draw(SnakeTail);
+        window.draw(SnakeBackHead);
     }
 
     void LoadTextureFromDiskOfSnakeFood ()
@@ -304,7 +317,7 @@ struct Snake
 
         short leavingFrame = frame;
         if (leavingFrame > 15) leavingFrame = 15;
-        SnakeTail.setTexture(&SnakeTextureOfSnakeHeadLeaving.at(leavingFrame));
+        SnakeBackHead.setTexture(&SnakeTextureOfSnakeHeadLeaving.at(leavingFrame));
     }
 
     void FixSnakeRotation ()
@@ -313,22 +326,22 @@ struct Snake
         {
         case 0:
             SnakeHead.setRotation(-90);
-            SnakeTail.setRotation(-90);
+            SnakeBackHead.setRotation(-90);
             break;
         
         case 1:
             SnakeHead.setRotation(180);
-            SnakeTail.setRotation(180);
+            SnakeBackHead.setRotation(180);
             break;
         
         case 2:
             SnakeHead.setRotation(-270);
-            SnakeTail.setRotation(-270);
+            SnakeBackHead.setRotation(-270);
             break;
 
         case 3:
             SnakeHead.setRotation(0);
-            SnakeTail.setRotation(0);
+            SnakeBackHead.setRotation(0);
             break;
 
         default:
@@ -393,7 +406,7 @@ struct Snake
             SnakeHead.setPosition(Pos);
             if (Pos != PrivousPos) 
             {
-                SnakeTail.setPosition(PrivousPos);
+                SnakeBackHead.setPosition(PrivousPos);
             }
             FixSnakeRotation();
 
@@ -408,7 +421,7 @@ struct Snake
         {
             short RandomXCord = rand() % 20;
             short RandYCord = rand() % 20;
-            if (SnakeHead.getPosition() != Vector2f((RandomXCord * 32) + 16, (RandYCord * 32) + 16) && SnakeTail.getPosition() != Vector2f((RandomXCord * 32) + 16, (RandYCord * 32) + 16)) 
+            if (SnakeHead.getPosition() != Vector2f((RandomXCord * 32) + 16, (RandYCord * 32) + 16) && SnakeBackHead.getPosition() != Vector2f((RandomXCord * 32) + 16, (RandYCord * 32) + 16)) 
             {
                 SnakeFood.setPosition(Vector2f((RandomXCord * 32) + 16, (RandYCord * 32) + 16));
                 HasSnakeFoodEaten = false;
@@ -418,7 +431,7 @@ struct Snake
 
     void HasFoodEaten ()
     {
-        if (SnakeTail.getPosition() == SnakeFood.getPosition())
+        if (SnakeBackHead.getPosition() == SnakeFood.getPosition())
         {
             HasSnakeFoodEaten = true;
             CurrentScore++;
