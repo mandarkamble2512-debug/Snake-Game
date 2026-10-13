@@ -118,6 +118,7 @@ struct Snake
     short CurrentTextureIndexOfSnakeHeadEnteringBoxAnimation = 0;
     short CurrentSnakelenth = 1;
     short CurrentDirectionSnakeIsGoing = 0;
+    short DirectionOfSnakeBackHead = CurrentDirectionSnakeIsGoing;
     short CurrentScore = 0; 
     /*
     0 denotes towards X
@@ -306,85 +307,108 @@ struct Snake
 
     void PlayAnimationForSnakeHead (GameTime& gameTime)
     {
-        long long elapsedUs = gameTime.ClockForAnimtaionOfSnakeHeadEntering.getElapsedTime().asMicroseconds();
-        long long frameUs   = gameTime.FixedTimeForNextFrameInSnakeHeadEntering.asMicroseconds();
+        if (!((SnakeHead.getPosition().y <= 16) && CurrentDirectionSnakeIsGoing != 0)) 
+        {
+            long long elapsedUs = gameTime.ClockForAnimtaionOfSnakeHeadEntering.getElapsedTime().asMicroseconds();
+            long long frameUs   = gameTime.FixedTimeForNextFrameInSnakeHeadEntering.asMicroseconds();
 
-        short frame = static_cast<short>(elapsedUs / frameUs);
+            short frame = static_cast<short>(elapsedUs / frameUs);
 
-        short enteringFrame = frame;
-        if (enteringFrame > 32) enteringFrame = 32;
-        SnakeHead.setTexture(&SnakeTextureOfSnakeHeadEntering.at(enteringFrame));
+            short enteringFrame = frame;
+            if (enteringFrame > 32) enteringFrame = 32;
+            SnakeHead.setTexture(&SnakeTextureOfSnakeHeadEntering.at(enteringFrame));
 
-        short leavingFrame = frame;
-        if (leavingFrame > 15) leavingFrame = 15;
-        SnakeBackHead.setTexture(&SnakeTextureOfSnakeHeadLeaving.at(leavingFrame));
+            short leavingFrame = frame;
+            if (leavingFrame > 15) leavingFrame = 15;
+            SnakeBackHead.setTexture(&SnakeTextureOfSnakeHeadLeaving.at(leavingFrame));
+        }
     }
 
     void FixSnakeRotation ()
     {
         switch (CurrentDirectionSnakeIsGoing)
         {
-        case 0:
-            SnakeHead.setRotation(-90);
-            SnakeBackHead.setRotation(-90);
-            break;
-        
-        case 1:
-            SnakeHead.setRotation(180);
-            SnakeBackHead.setRotation(180);
-            break;
-        
-        case 2:
-            SnakeHead.setRotation(-270);
-            SnakeBackHead.setRotation(-270);
-            break;
+            case 0:
+                SnakeHead.setRotation(-90);
+                break;
+            
+            case 1:
+                SnakeHead.setRotation(180);
+                break;
+            
+            case 2:
+                SnakeHead.setRotation(-270);
+                break;
 
-        case 3:
-            SnakeHead.setRotation(0);
-            SnakeBackHead.setRotation(0);
-            break;
+            case 3:
+                SnakeHead.setRotation(0);
+               break;
 
-        default:
-            break;
+            default:
+                break;
+        }
+
+        switch (DirectionOfSnakeBackHead) 
+        {
+            case 0:
+                SnakeBackHead.setRotation(-90);
+                break;
+            
+            case 1:
+                SnakeBackHead.setRotation(180);
+                break;
+            
+            case 2:
+                SnakeBackHead.setRotation(-270);
+                break;
+
+            case 3:
+                   SnakeBackHead.setRotation(0);
+                break;
+
+            default:
+                break;      
         }
     }
 
-    short DirectionChanger (Event& event, short& CurrentDirection, GameTime& gameTime)
+    short DirectionChanger (Event& event, GameTime& gameTime)
     {
+        DirectionOfSnakeBackHead = CurrentDirectionSnakeIsGoing;
         if (IsKeyPressed(event ,Keyboard::W) || IsKeyPressed(event, Keyboard::Up))
         {
-            if (CurrentDirection != 3) 
+            if (CurrentDirectionSnakeIsGoing != 3) 
             {
-                CurrentDirection = 1;
+                CurrentDirectionSnakeIsGoing = 1;
             }
         }
         else if (IsKeyPressed(event, Keyboard::A) || IsKeyPressed(event, Keyboard::Left))
         {
-            if (CurrentDirection != 0) 
+            if (CurrentDirectionSnakeIsGoing != 0) 
             {
-                CurrentDirection = 2;
+                CurrentDirectionSnakeIsGoing = 2;
             }
         }
         else if (IsKeyPressed(event, Keyboard::S) || IsKeyPressed(event, Keyboard::Down))
         {
-            if (CurrentDirection != 1) 
+            if (CurrentDirectionSnakeIsGoing != 1) 
             {
-                CurrentDirection = 3;
+                CurrentDirectionSnakeIsGoing = 3;
             }
         }
         else if (IsKeyPressed(event, Keyboard::D) || IsKeyPressed(event, Keyboard::Right))
         {
-            if (CurrentDirection != 2) 
+            if (CurrentDirectionSnakeIsGoing != 2) 
             {
-                CurrentDirection = 0;
+                CurrentDirectionSnakeIsGoing = 0;
             }
         }
-        return CurrentDirection;
+        cout << CurrentDirectionSnakeIsGoing << "," << DirectionOfSnakeBackHead << "\n";
+        return CurrentDirectionSnakeIsGoing;
     }
 
     void MoveSnakeHead (Event& event, GameTime& gameTime)
     {
-        CurrentDirectionSnakeIsGoing = DirectionChanger(event, CurrentDirectionSnakeIsGoing, gameTime);
+        CurrentDirectionSnakeIsGoing = DirectionChanger(event,  gameTime);
         if (gameTime.HasXMiliscondsPassed(gameTime.ClockForMovement, gameTime.FixedTimeForNextMovement)) 
         {
             Vector2f PrivousPos = SnakeHead.getPosition();
