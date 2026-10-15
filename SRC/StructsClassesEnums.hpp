@@ -307,7 +307,7 @@ struct Snake
 
     void PlayAnimationForSnakeHead (GameTime& gameTime)
     {
-        if (!((SnakeHead.getPosition().y <= 16) && CurrentDirectionSnakeIsGoing != 0)) 
+        if (!((SnakeHead.getPosition().y <= 16) && CurrentDirectionSnakeIsGoing != 0) && !((SnakeHead.getPosition().x <= 16) && CurrentDirectionSnakeIsGoing != 1))
         {
             long long elapsedUs = gameTime.ClockForAnimtaionOfSnakeHeadEntering.getElapsedTime().asMicroseconds();
             long long frameUs   = gameTime.FixedTimeForNextFrameInSnakeHeadEntering.asMicroseconds();
@@ -321,6 +321,12 @@ struct Snake
             short leavingFrame = frame;
             if (leavingFrame > 15) leavingFrame = 15;
             SnakeBackHead.setTexture(&SnakeTextureOfSnakeHeadLeaving.at(leavingFrame));
+        }
+        else 
+        {
+            SnakeBackHead.setTexture(&SnakeTextureOfSnakeHeadLeaving[14]);
+            SnakeHead.setTexture(&SnakeTextureOfSnakeHeadLeaving[0]);
+            DirectionOfSnakeBackHead = 3;
         }
     }
 
