@@ -113,7 +113,9 @@ struct Snake
     bool HasSnakeHeadLeavingTexturesLoaded = false;
     bool HasSnakeHeadEnteringTextureLoaded  = false;
     bool HasSnakeFoodTextureLoaded = false;
+    bool HasSnakeDeathHeadTextureLoaded = false;
     bool HasSnakeFoodEaten = true;
+    bool HasGameEnded = false;
     short CurrentTextureIndexOfSnakeHeadLeavingBoxAnimation = 0;
     short CurrentTextureIndexOfSnakeHeadEnteringBoxAnimation = 0;
     short CurrentSnakelenth = 1;
@@ -131,6 +133,7 @@ struct Snake
     RectangleShape SnakeTail;
     RectangleShape SnakeBackTail;
     RectangleShape SnakeFood;
+    RectangleShape SnakeDeathHead;
     Texture SnakeFoodTexture;
     array<RectangleShape, 396> SnakeBody;
     array<Texture, 16> SnakeTextureOfSnakeHeadLeaving;
@@ -162,6 +165,11 @@ struct Snake
         SnakeFood.setFillColor(Color(255, 0, 0));
         SnakeFood.setOrigin(Vector2f(16, 16));
         SnakeFood.setPosition(Vector2f(16, 16));
+
+        SnakeDeathHead.setSize(Vector2f(32, 32));
+        SnakeDeathHead.setFillColor(Color(255, 224, 0));
+        SnakeDeathHead.setOrigin(Vector2f(16, 16));
+        SnakeDeathHead.setPosition(SnakeHead.getPosition());
     }
     
     void DrawSnake(RenderWindow& window)
@@ -298,17 +306,34 @@ struct Snake
         return;
     }
 
+    void LoadTextureFromDiskOfSnakeDeathHeadAndSetIt ()
+    {
+        Texture SnakeDeathHeadTexture;
+        if (!HasSnakeFoodTextureLoaded) 
+        {
+            if (!SnakeDeathHeadTexture.loadFromFile("/Assets/Animation/SnakeDeathHead.png")) 
+            {
+                cout << "Texture from /Assets/Animation/SnakeDeathHead.png is not loaded properly\n";
+                return;
+            }
+            else 
+            {
+                cout << "Texture from /Assets/Animation/SnakeDeathHead.png is loaded properly\n";
+            }
+        }
+        return;
+    }
+
     void LoadTexturesOfSnake ()
     {
         LoadTextureFromDiskOfSnakeHeadEnteringaAnimation();
         LoadTextureFromDiskOfSnakeHeadLeavingAnimation();
         LoadTextureFromDiskOfSnakeFood();
+        LoadTextureFromDiskOfSnakeDeathHeadAndSetIt();
     }
 
     void PlayAnimationForSnakeHead (GameTime& gameTime)
     {
-        if (!((SnakeHead.getPosition().y <= 16) && CurrentDirectionSnakeIsGoing != 0) && !((SnakeHead.getPosition().x <= 16) && CurrentDirectionSnakeIsGoing != 1))
-        {
             long long elapsedUs = gameTime.ClockForAnimtaionOfSnakeHeadEntering.getElapsedTime().asMicroseconds();
             long long frameUs   = gameTime.FixedTimeForNextFrameInSnakeHeadEntering.asMicroseconds();
 
@@ -321,13 +346,6 @@ struct Snake
             short leavingFrame = frame;
             if (leavingFrame > 15) leavingFrame = 15;
             SnakeBackHead.setTexture(&SnakeTextureOfSnakeHeadLeaving.at(leavingFrame));
-        }
-        else 
-        {
-            SnakeBackHead.setTexture(&SnakeTextureOfSnakeHeadLeaving[14]);
-            SnakeHead.setTexture(&SnakeTextureOfSnakeHeadLeaving[0]);
-            DirectionOfSnakeBackHead = 3;
-        }
     }
 
     void FixSnakeRotation ()
@@ -408,14 +426,13 @@ struct Snake
                 CurrentDirectionSnakeIsGoing = 0;
             }
         }
-        cout << CurrentDirectionSnakeIsGoing << "," << DirectionOfSnakeBackHead << "\n";
         return CurrentDirectionSnakeIsGoing;
     }
 
     void MoveSnakeHead (Event& event, GameTime& gameTime)
     {
         CurrentDirectionSnakeIsGoing = DirectionChanger(event,  gameTime);
-        if (gameTime.HasXMiliscondsPassed(gameTime.ClockForMovement, gameTime.FixedTimeForNextMovement)) 
+        if (gameTime.HasXMiliscondsPassed(gameTime.ClockForMovement, gameTime.FixedTimeForNextMovement) && !HasGameEnded) 
         {
             Vector2f PrivousPos = SnakeHead.getPosition();
             Vector2f Pos = PrivousPos;
@@ -434,6 +451,7 @@ struct Snake
             if (Pos.y < 0)    Pos.y = 16;
 
             SnakeHead.setPosition(Pos);
+            SnakeDeathHead.setPosition(Pos);
             if (Pos != PrivousPos) 
             {
                 SnakeBackHead.setPosition(PrivousPos);
@@ -530,7 +548,6 @@ struct UI
             {
                 HasScoreBoardTextureLoaded = true;
                 cout << "Texture from ./Assets/UI/ScoreBoard.png is loaded properly\n";
-                cout << HasScoreBoardTextureLoaded << "\n";
                 ScoreBoard.setTexture(&ScoreBoardTexture);
             }
         }
