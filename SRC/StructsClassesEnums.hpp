@@ -460,6 +460,7 @@ struct Snake
             SnakeBackHead.setPosition(PrivousPos);
             FixSnakeRotation();
             gameTime.RestartAllClocks();
+            HasFoodEaten();
         }
     }
 
@@ -468,10 +469,16 @@ struct Snake
         if (HasSnakeFoodEaten) 
         {
             short RandomXCord = rand() % 20;
-            short RandYCord = rand() % 20;
-            if (SnakeHead.getPosition() != Vector2f((RandomXCord * 32) + 16, (RandYCord * 32) + 16) && SnakeBackHead.getPosition() != Vector2f((RandomXCord * 32) + 16, (RandYCord * 32) + 16)) 
+            short RandomYCord = rand() % 20;
+            Vector2f NextPos = Vector2f (RandomXCord + 16, RandomYCord + 16);
+            // while (!(SnakeHead.getPosition() == NextPos && SnakeBackHead.getPosition() == NextPos)) 
+            // {
+            //     SnakeFood.setPosition(NextPos);
+            //     HasSnakeFoodEaten = false;
+            // }
+            if (SnakeHead.getPosition() != Vector2f((RandomXCord * 32) + 16, (RandomYCord * 32) + 16) && SnakeBackHead.getPosition() != Vector2f((RandomXCord * 32) + 16, (RandomYCord * 32) + 16)) 
             {
-                SnakeFood.setPosition(Vector2f((RandomXCord * 32) + 16, (RandYCord * 32) + 16));
+                SnakeFood.setPosition(Vector2f((RandomXCord * 32) + 16, (RandomYCord * 32) + 16));
                 HasSnakeFoodEaten = false;
             }
         }
@@ -482,6 +489,7 @@ struct Snake
         if (SnakeBackHead.getPosition() == SnakeFood.getPosition())
         {
             HasSnakeFoodEaten = true;
+            SpawnSnakeFood();
             CurrentScore++;
         }
     }

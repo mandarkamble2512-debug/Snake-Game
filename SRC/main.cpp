@@ -22,10 +22,8 @@ void GameLoop(RenderWindow& window, Event& event, Snake& snake, GameTime& gameTi
     ui.LoadTextureFromDiskOfScoreBoard();
 
     snake.MoveSnakeHead(event, gameTime);
-    snake.HasFoodEaten();
     snake.PlayAnimationForSnakeHead(gameTime);
     snake.DrawSnake(window);
-    snake.SpawnSnakeFood();
 
     ui.ChangeScore(snake);
     ui.MoveScoreBoardInTheScreenAndDrawThem(window, snake);
