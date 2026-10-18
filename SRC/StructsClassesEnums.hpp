@@ -135,6 +135,7 @@ struct Snake
     RectangleShape SnakeFood;
     RectangleShape SnakeDeathHead;
     Texture SnakeFoodTexture;
+    Texture SnakeDeathHeadTexture;
     array<RectangleShape, 396> SnakeBody;
     array<Texture, 16> SnakeTextureOfSnakeHeadLeaving;
     array<Texture, 34> SnakeTextureOfSnakeHeadEntering;
@@ -308,10 +309,9 @@ struct Snake
 
     void LoadTextureFromDiskOfSnakeDeathHeadAndSetIt ()
     {
-        Texture SnakeDeathHeadTexture;
-        if (!HasSnakeFoodTextureLoaded) 
+        if (!HasSnakeDeathHeadTextureLoaded) 
         {
-            if (!SnakeDeathHeadTexture.loadFromFile("/Assets/Animation/SnakeDeathHead.png")) 
+            if (!SnakeDeathHeadTexture.loadFromFile("./Assets/Animation/SnakeDeathHead.png")) 
             {
                 cout << "Texture from /Assets/Animation/SnakeDeathHead.png is not loaded properly\n";
                 return;
@@ -319,6 +319,8 @@ struct Snake
             else 
             {
                 cout << "Texture from /Assets/Animation/SnakeDeathHead.png is loaded properly\n";
+                HasSnakeDeathHeadTextureLoaded = true;
+                SnakeDeathHead.setTexture(&SnakeDeathHeadTexture);
             }
         }
         return;
