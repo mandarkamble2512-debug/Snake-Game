@@ -337,14 +337,12 @@ struct Snake
             long long elapsedUs = gameTime.ClockForAnimtaionOfSnakeHeadEntering.getElapsedTime().asMicroseconds();
             long long frameUs   = gameTime.FixedTimeForNextFrameInSnakeHeadEntering.asMicroseconds();
 
-            short frame = static_cast<short>(elapsedUs / frameUs);
+            long long frame = elapsedUs / frameUs;
 
-            short enteringFrame = frame;
-            if (enteringFrame > 32) enteringFrame = 32;
+            short enteringFrame = static_cast<short>(frame > 32 ? 32 : frame);
             SnakeHead.setTexture(&SnakeTextureOfSnakeHeadEntering.at(enteringFrame));
 
-            short leavingFrame = frame;
-            if (leavingFrame > 15) leavingFrame = 15;
+            short leavingFrame = static_cast<short>(frame > 15 ? 15 : frame);
             SnakeBackHead.setTexture(&SnakeTextureOfSnakeHeadLeaving.at(leavingFrame));
     }
 
@@ -431,8 +429,8 @@ struct Snake
 
     void MoveSnakeHead (Event& event, GameTime& gameTime)
     {
-        CurrentDirectionSnakeIsGoing = DirectionChanger(event,  gameTime);
-        if (gameTime.HasXMiliscondsPassed(gameTime.ClockForMovement, gameTime.FixedTimeForNextMovement) && !HasGameEnded) 
+        CurrentDirectionSnakeIsGoing = DirectionChanger(event, gameTime);
+        if (gameTime.HasXMiliscondsPassed(gameTime.ClockForMovement, gameTime.FixedTimeForNextMovement))
         {
             Vector2f PrivousPos = SnakeHead.getPosition();
             Vector2f Pos = PrivousPos;
@@ -450,15 +448,15 @@ struct Snake
             if (Pos.y >= 640) Pos.y = 608 + 16;
             if (Pos.y < 0)    Pos.y = 16;
 
-            SnakeHead.setPosition(Pos);
-            SnakeDeathHead.setPosition(Pos);
-            if (Pos != PrivousPos) 
+            if (Pos == PrivousPos)
             {
-                SnakeBackHead.setPosition(PrivousPos);
+                gameTime.ClockForMovement.restart();
+                return;
             }
-            FixSnakeRotation();
 
-            // The ONLY restart point for these two clocks — locked to the same instant as movement.
+            SnakeHead.setPosition(Pos);
+            SnakeBackHead.setPosition(PrivousPos);
+            FixSnakeRotation();
             gameTime.RestartAllClocks();
         }
     }
