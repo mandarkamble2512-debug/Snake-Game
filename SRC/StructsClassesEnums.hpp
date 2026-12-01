@@ -108,25 +108,48 @@ struct GameTime
     }
 };
 
+struct SnakeBody 
+{
+    RectangleShape Body;
+    short CurrentDirection = 0;
+
+    SnakeBody ()
+    {
+        Body.setSize(Vector2f(32, 32));
+        Body.setOrigin(Vector2f(32, 32));
+        Body.setFillColor(Color(72, 118, 236));
+    }
+
+    void SetTexture (Texture& texture)
+    {
+        Body.setTexture(&texture);
+    }
+
+    void DrawBody (RenderWindow& window)
+    {
+        window.draw(Body);
+    }
+};
+
 struct Snake
 {
     bool HasSnakeHeadLeavingTexturesLoaded = false;
     bool HasSnakeHeadEnteringTextureLoaded  = false;
     bool HasSnakeFoodTextureLoaded = false;
     bool HasSnakeDeathHeadTextureLoaded = false;
+    bool HasSnakeBodyTextureLoaded = false; 
     bool HasSnakeFoodEaten = true;
-    bool HasGameEnded = false;
     short CurrentTextureIndexOfSnakeHeadLeavingBoxAnimation = 0;
     short CurrentTextureIndexOfSnakeHeadEnteringBoxAnimation = 0;
-    short CurrentSnakelenth = 1;
+    short CurrentSnakelenth = 0;
     short CurrentDirectionSnakeIsGoing = 0;
     short DirectionOfSnakeBackHead = CurrentDirectionSnakeIsGoing;
     short CurrentScore = 0; 
     /*
-    0 denotes towards X
-    1 denotes towards -Y
-    2 denotes towards -X
-    3 denotes towards Y
+        0 denotes towards X
+        1 denotes towards -Y
+        2 denotes towards -X
+        3 denotes towards Y
     */
     RectangleShape SnakeHead;
     RectangleShape SnakeBackHead;
@@ -136,6 +159,7 @@ struct Snake
     RectangleShape SnakeDeathHead;
     Texture SnakeFoodTexture;
     Texture SnakeDeathHeadTexture;
+    Texture SnakeBodyTexture;
     array<RectangleShape, 396> SnakeBody;
     array<Texture, 16> SnakeTextureOfSnakeHeadLeaving;
     array<Texture, 34> SnakeTextureOfSnakeHeadEntering;
@@ -175,11 +199,11 @@ struct Snake
     
     void DrawSnake(RenderWindow& window)
     {
-        // for (Vector2f& pos : CurrentSnakeFormation)
-        // {
-        //     ProtoTypeSnake.setPosition(pos);
-        //     window.draw(ProtoTypeSnake);
-        // }    
+        short i = 0;
+        for (short i; i <= CurrentSnakelenth; i++) 
+        {
+            window.draw(SnakeBody[i]);
+        }
         window.draw(SnakeFood);
         window.draw(SnakeHead);
         window.draw(SnakeBackHead);
@@ -313,17 +337,36 @@ struct Snake
         {
             if (!SnakeDeathHeadTexture.loadFromFile("./Assets/Animation/SnakeDeathHead.png")) 
             {
-                cout << "Texture from /Assets/Animation/SnakeDeathHead.png is not loaded properly\n";
+                cout << "Texture from ./Assets/Animation/SnakeDeathHead.png is not loaded properly\n";
                 return;
             }
             else 
             {
-                cout << "Texture from /Assets/Animation/SnakeDeathHead.png is loaded properly\n";
+                cout << "Texture from ./Assets/Animation/SnakeDeathHead.png is loaded properly\n";
                 HasSnakeDeathHeadTextureLoaded = true;
                 SnakeDeathHead.setTexture(&SnakeDeathHeadTexture);
             }
         }
         return;
+    }
+
+    void LoadTextureFromDiskOfSnakeBody ()
+    {
+        if (!HasSnakeBodyTextureLoaded) 
+        {
+            if (!SnakeBodyTexture.loadFromFile("./Assets/Animation/SnakeBody.png")) 
+            {
+                cout << "Texture from ./Assets/Animation/SnakeBody.png is not loaded properly\n";
+                return;
+            }
+            else 
+            {
+
+                cout << "Texture from ./Assets/Animation/SnakeBody.png is loaded properly\n";
+                HasSnakeBodyTextureLoaded = true;
+            }
+            return;
+        }
     }
 
     void LoadTexturesOfSnake ()
@@ -437,12 +480,15 @@ struct Snake
             Vector2f PrivousPos = SnakeHead.getPosition();
             Vector2f Pos = PrivousPos;
 
+            Vector2f SnakeBackHeadPrivousPos = SnakeBackHead.getPosition();
+            short SnakeBackHeadPrivousAngle = SnakeBackHead.getRotation();
+
             switch (CurrentDirectionSnakeIsGoing)
             {
-            case 0: Pos.x += 32; break;
-            case 1: Pos.y -= 32; break;
-            case 2: Pos.x -= 32; break;
-            case 3: Pos.y += 32; break;
+                case 0: Pos.x += 32; break;
+                case 1: Pos.y -= 32; break;
+                case 2: Pos.x -= 32; break;
+                case 3: Pos.y += 32; break;
             }
 
             if (Pos.x >= 640) Pos.x = 608 + 16;
@@ -456,12 +502,41 @@ struct Snake
                 return;
             }
 
+            for (short i; i <= CurrentSnakelenth; i++) 
+            {
+                SnakeBody[i].setPosition(SnakeBackHeadPrivousPos);
+                SnakeBody[i].setRotation(SnakeBackHeadPrivousAngle);
+            }
+
             SnakeHead.setPosition(Pos);
             SnakeBackHead.setPosition(PrivousPos);
             FixSnakeRotation();
             gameTime.RestartAllClocks();
             HasFoodEaten();
         }
+    }
+
+    RectangleShape ReturnASnakeBody ()
+    {
+        RectangleShape BodyPart;
+
+        BodyPart.setSize(Vector2f(32, 32));
+        if (HasSnakeBodyTextureLoaded) 
+        {
+            BodyPart.setTexture(&SnakeBodyTexture);
+        }
+        else 
+        {
+            BodyPart.setTexture(&SnakeTextureOfSnakeHeadLeaving[15]);
+        }
+        BodyPart.setOrigin(Vector2f(16, 16));
+
+        return BodyPart;
+    }
+
+    void AddToSnakeBody ()
+    {
+        SnakeBody[CurrentSnakelenth] = ReturnASnakeBody();
     }
 
     void SpawnSnakeFood ()
@@ -491,6 +566,7 @@ struct Snake
             HasSnakeFoodEaten = true;
             SpawnSnakeFood();
             CurrentScore++;
+            AddToSnakeBody();
         }
     }
 };
