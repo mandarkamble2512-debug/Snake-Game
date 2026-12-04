@@ -156,7 +156,6 @@ struct Snake
     RectangleShape SnakeTail;
     RectangleShape SnakeBackTail;
     RectangleShape SnakeFood;
-    RectangleShape SnakeDeathHead;
     RectangleShape SnakeBody;
     Texture SnakeFoodTexture;
     Texture SnakeDeathHeadTexture;
@@ -192,11 +191,6 @@ struct Snake
         SnakeFood.setFillColor(Color(255, 0, 0));
         SnakeFood.setOrigin(Vector2f(16, 16));
         SnakeFood.setPosition(Vector2f(16, 16));
-
-        SnakeDeathHead.setSize(Vector2f(32, 32));
-        SnakeDeathHead.setFillColor(Color(255, 224, 0));
-        SnakeDeathHead.setOrigin(Vector2f(16, 16));
-        SnakeDeathHead.setPosition(SnakeHead.getPosition());
 
         SnakeBody.setSize(Vector2f(32, 32));
         SnakeBody.setFillColor(Color(72, 118, 236));
@@ -340,24 +334,6 @@ struct Snake
         return;
     }
 
-    void LoadTextureFromDiskOfSnakeDeathHeadAndSetIt ()
-    {
-        if (!HasSnakeDeathHeadTextureLoaded) 
-        {
-            if (!SnakeDeathHeadTexture.loadFromFile("./Assets/Animation/SnakeDeathHead.png")) 
-            {
-                cout << "Texture from ./Assets/Animation/SnakeDeathHead.png is not loaded properly\n";
-                return;
-            }
-            else 
-            {
-                cout << "Texture from ./Assets/Animation/SnakeDeathHead.png is loaded properly\n";
-                HasSnakeDeathHeadTextureLoaded = true;
-                SnakeDeathHead.setTexture(&SnakeDeathHeadTexture);
-            }
-        }
-        return;
-    }
 
     void LoadTextureFromDiskOfSnakeBodyAndSetIt ()
     {
@@ -384,7 +360,6 @@ struct Snake
         LoadTextureFromDiskOfSnakeHeadEnteringaAnimation();
         LoadTextureFromDiskOfSnakeHeadLeavingAnimation();
         LoadTextureFromDiskOfSnakeFood();
-        LoadTextureFromDiskOfSnakeDeathHeadAndSetIt();
         LoadTextureFromDiskOfSnakeBodyAndSetIt();
     }
 
