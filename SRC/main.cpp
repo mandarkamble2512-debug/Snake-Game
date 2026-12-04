@@ -3,26 +3,39 @@
 #include "RenderObjects.hpp"
 #include "StructsClassesEnums.hpp"
 #include "logic.hpp"
+#include <cstdlib>
+#include <ctime>
 
 using sf::RenderWindow;
 using sf::VideoMode;
 using sf::Event;
 using sf::Color;
+using std::srand;
+using std::time;
 
 
-void GameLoop(RenderWindow& window, Event& event, Snake& snake, GameTime& gameTime)
+void GameLoop(RenderWindow& window, Event& event, Snake& snake, GameTime& gameTime, UI& ui)
 {
     DrawScreenGrid(window);
-    snake.LoadTextures();
+    snake.LoadTexturesOfSnake();
+    ui.LoadScoreFontAndSetIt();
+    ui.LoadTextureFromDiskOfScoreBoard();
+
     snake.MoveSnakeHead(event, gameTime);
     snake.PlayAnimationForSnakeHead(gameTime);
     snake.DrawSnake(window);
+
+    ui.ChangeScore(snake);
+    ui.MoveScoreBoardInTheScreenAndDrawThem(window, snake);
+    ui.RefreshClock();
 }
 
 int main()
 {
+    srand(time(NULL));
     RenderWindow window(VideoMode(640, 640), "Swift Snake");
     Snake snake;
+    UI ui;
     GameTime gameTime;
     while (window.isOpen())
     {
@@ -35,7 +48,7 @@ int main()
             }
         }
         window.clear(Color::Black);
-        GameLoop(window, event, snake, gameTime);
+        GameLoop(window, event, snake, gameTime, ui);
         window.display();
     }
     return 0;

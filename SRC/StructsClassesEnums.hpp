@@ -1,7 +1,11 @@
 #pragma once
 #include <SFML/Graphics.hpp>
+#include <SFML/Graphics/Color.hpp>
+#include <SFML/Graphics/Font.hpp>
 #include <SFML/Graphics/RectangleShape.hpp>
+#include <SFML/Graphics/RenderWindow.hpp>
 #include <SFML/Graphics/Shape.hpp>
+#include <SFML/Graphics/Text.hpp>
 #include <SFML/Graphics/Texture.hpp>
 #include <SFML/System/Clock.hpp>
 #include <SFML/System/Time.hpp>
@@ -18,11 +22,13 @@ using sf::RectangleShape;
 using sf::Vector2f;
 using sf::Color;
 using sf::Texture;
+using sf::Text;
 using sf::Event;
 using sf::Clock;
 using sf::Time;
 using sf::microseconds;
 using sf::seconds;
+using sf::Font;
 using std::cout;
 using std::vector;
 using std::string;
@@ -31,6 +37,8 @@ using std::move;
 using std::filesystem::exists;
 using std::filesystem::is_directory;
 using std::filesystem::directory_iterator;
+using std::rand;
+using std::to_string;
 
 struct LightGreenSqure
 {
@@ -60,10 +68,12 @@ struct GameTime
     Clock ClockForMovement;
     Clock ClockForAnimationOfSnakeHeadLeaving;
     Clock ClockForAnimtaionOfSnakeHeadEntering;
+    Clock ClockForScoreBoard;
 
     Time FixedTimeForNextFrameInSnakeHeadEntering = microseconds(7575); // 7812.5
     Time FixedTimeForNextFrameInSnakeHeadLeaving = microseconds(7575); // 15625
     Time FixedTimeForNextMovement = microseconds(250000);
+    Time FixedTimeForScoreBoardToMove = microseconds(1000000);
 
     Time TimeNow;
     Time OldTimeNow;
@@ -98,27 +108,61 @@ struct GameTime
     }
 };
 
+struct SnakeBody 
+{
+    RectangleShape Body;
+    short CurrentDirection = 0;
+
+    SnakeBody ()
+    {
+        Body.setSize(Vector2f(32, 32));
+        Body.setOrigin(Vector2f(32, 32));
+        Body.setFillColor(Color(72, 118, 236));
+    }
+
+    void SetTexture (Texture& texture)
+    {
+        Body.setTexture(&texture);
+    }
+
+    void DrawBody (RenderWindow& window)
+    {
+        window.draw(Body);
+    }
+};
 
 struct Snake
 {
     bool HasSnakeHeadLeavingTexturesLoaded = false;
     bool HasSnakeHeadEnteringTextureLoaded  = false;
     bool HasSnakeFoodTextureLoaded = false;
+    bool HasSnakeDeathHeadTextureLoaded = false;
+    bool HasSnakeBodyTextureLoaded = false; 
+    bool HasSnakeFoodEaten = true;
     short CurrentTextureIndexOfSnakeHeadLeavingBoxAnimation = 0;
     short CurrentTextureIndexOfSnakeHeadEnteringBoxAnimation = 0;
-    short CurrentSnakelenth = 1;
+    short CurrentSnakelenth = 0;
     short CurrentDirectionSnakeIsGoing = 0;
+    short DirectionOfSnakeBackHead = CurrentDirectionSnakeIsGoing;
+    short CurrentScore = 0; 
     /*
-    0 denotes towards X
-    1 denotes towards -Y
-    2 denotes towards -X
-    3 denotes towards Y
+        0 denotes towards X
+        1 denotes towards -Y
+        2 denotes towards -X
+        3 denotes towards Y
     */
     RectangleShape SnakeHead;
+    RectangleShape SnakeBackHead;
     RectangleShape SnakeTail;
+    RectangleShape SnakeBackTail;
     RectangleShape SnakeFood;
+    RectangleShape SnakeDeathHead;
+    RectangleShape SnakeBody;
     Texture SnakeFoodTexture;
-    array<RectangleShape, 396> SnakeBody;
+    Texture SnakeDeathHeadTexture;
+    Texture SnakeBodyTexture;
+    array<Vector2f, 396> SnakeBodyPosition;
+    array<short, 396> SnakeBodyAngle;
     array<Texture, 16> SnakeTextureOfSnakeHeadLeaving;
     array<Texture, 34> SnakeTextureOfSnakeHeadEntering;
 
@@ -129,21 +173,49 @@ struct Snake
         SnakeHead.setPosition(Vector2f(16, 16));
         SnakeHead.setOrigin(Vector2f(16, 16));
 
+        SnakeBackHead.setSize(Vector2f(32, 32));
+        SnakeBackHead.setFillColor(Color(72, 118, 236));
+        SnakeBackHead.setOrigin(16, 16);
+        SnakeBackHead.setPosition(Vector2f(16, 16));
+
         SnakeTail.setSize(Vector2f(32, 32));
         SnakeTail.setFillColor(Color(72, 118, 236));
-        SnakeTail.setOrigin(16, 16);
-        SnakeTail.setPosition(Vector2f(-16, -16));
+        SnakeTail.setOrigin(Vector2f(16, 16));
+        SnakeTail.setPosition(Vector2f(16, 16));
+
+        SnakeBackTail.setSize(Vector2f(32, 32));
+        SnakeBackTail.setFillColor(Color(72, 118, 236));
+        SnakeBackTail.setOrigin(Vector2f(16, 16));
+        SnakeBackTail.setPosition(Vector2f(16, 16));
+
+        SnakeFood.setSize(Vector2f(32, 32));
+        SnakeFood.setFillColor(Color(255, 0, 0));
+        SnakeFood.setOrigin(Vector2f(16, 16));
+        SnakeFood.setPosition(Vector2f(16, 16));
+
+        SnakeDeathHead.setSize(Vector2f(32, 32));
+        SnakeDeathHead.setFillColor(Color(255, 224, 0));
+        SnakeDeathHead.setOrigin(Vector2f(16, 16));
+        SnakeDeathHead.setPosition(SnakeHead.getPosition());
+
+        SnakeBody.setSize(Vector2f(32, 32));
+        SnakeBody.setFillColor(Color(72, 118, 236));
+        SnakeBody.setOrigin(Vector2f(16, 16));
+        SnakeBody.setPosition(Vector2f(0, 0));
     }
     
     void DrawSnake(RenderWindow& window)
     {
-        // for (Vector2f& pos : CurrentSnakeFormation)
-        // {
-        //     ProtoTypeSnake.setPosition(pos);
-        //     window.draw(ProtoTypeSnake);
-        // }    
+        for (short i = 0; i < CurrentSnakelenth; i++)
+        {
+            SnakeBody.setPosition(SnakeBodyPosition[i]);
+            SnakeBody.setRotation(SnakeBodyAngle[i]);
+            window.draw(SnakeBody);
+        }
+
+        window.draw(SnakeFood);
         window.draw(SnakeHead);
-        window.draw(SnakeTail);
+        window.draw(SnakeBackHead);
     }
 
     void LoadTextureFromDiskOfSnakeFood ()
@@ -268,122 +340,323 @@ struct Snake
         return;
     }
 
-    void LoadTextures ()
+    void LoadTextureFromDiskOfSnakeDeathHeadAndSetIt ()
+    {
+        if (!HasSnakeDeathHeadTextureLoaded) 
+        {
+            if (!SnakeDeathHeadTexture.loadFromFile("./Assets/Animation/SnakeDeathHead.png")) 
+            {
+                cout << "Texture from ./Assets/Animation/SnakeDeathHead.png is not loaded properly\n";
+                return;
+            }
+            else 
+            {
+                cout << "Texture from ./Assets/Animation/SnakeDeathHead.png is loaded properly\n";
+                HasSnakeDeathHeadTextureLoaded = true;
+                SnakeDeathHead.setTexture(&SnakeDeathHeadTexture);
+            }
+        }
+        return;
+    }
+
+    void LoadTextureFromDiskOfSnakeBodyAndSetIt ()
+    {
+        if (!HasSnakeBodyTextureLoaded) 
+        {
+            if (!SnakeBodyTexture.loadFromFile("./Assets/Animation/SnakeBody.png")) 
+            {
+                cout << "Texture from ./Assets/Animation/SnakeBody.png is not loaded properly\n";
+                return;
+            }
+            else 
+            {
+
+                cout << "Texture from ./Assets/Animation/SnakeBody.png is loaded properly\n";
+                HasSnakeBodyTextureLoaded = true;
+                SnakeBody.setTexture(&SnakeBodyTexture);
+            }
+            return;
+        }
+    }
+
+    void LoadTexturesOfSnake ()
     {
         LoadTextureFromDiskOfSnakeHeadEnteringaAnimation();
         LoadTextureFromDiskOfSnakeHeadLeavingAnimation();
         LoadTextureFromDiskOfSnakeFood();
+        LoadTextureFromDiskOfSnakeDeathHeadAndSetIt();
+        LoadTextureFromDiskOfSnakeBodyAndSetIt();
     }
 
     void PlayAnimationForSnakeHead (GameTime& gameTime)
     {
-        long long elapsedUs = gameTime.ClockForAnimtaionOfSnakeHeadEntering.getElapsedTime().asMicroseconds();
-        long long frameUs   = gameTime.FixedTimeForNextFrameInSnakeHeadEntering.asMicroseconds();
+            long long elapsedUs = gameTime.ClockForAnimtaionOfSnakeHeadEntering.getElapsedTime().asMicroseconds();
+            long long frameUs   = gameTime.FixedTimeForNextFrameInSnakeHeadEntering.asMicroseconds();
 
-        short frame = static_cast<short>(elapsedUs / frameUs);
+            long long frame = elapsedUs / frameUs;
 
-        short enteringFrame = frame;
-        if (enteringFrame > 32) enteringFrame = 32;
-        SnakeHead.setTexture(&SnakeTextureOfSnakeHeadEntering.at(enteringFrame));
+            short enteringFrame = static_cast<short>(frame > 32 ? 32 : frame);
+            SnakeHead.setTexture(&SnakeTextureOfSnakeHeadEntering.at(enteringFrame));
 
-        short leavingFrame = frame;
-        if (leavingFrame > 15) leavingFrame = 15;
-        SnakeTail.setTexture(&SnakeTextureOfSnakeHeadLeaving.at(leavingFrame));
+            short leavingFrame = static_cast<short>(frame > 15 ? 15 : frame);
+            SnakeBackHead.setTexture(&SnakeTextureOfSnakeHeadLeaving.at(leavingFrame));
     }
 
     void FixSnakeRotation ()
     {
+        // array<short, 396> Angle;
         switch (CurrentDirectionSnakeIsGoing)
         {
-        case 0:
-            SnakeHead.setRotation(-90);
-            SnakeTail.setRotation(-90);
-            break;
-        
-        case 1:
-            SnakeHead.setRotation(180);
-            SnakeTail.setRotation(180);
-            break;
-        
-        case 2:
-            SnakeHead.setRotation(-270);
-            SnakeTail.setRotation(-270);
-            break;
+            case 0:
+                SnakeHead.setRotation(-90);
+                break;
+            
+            case 1:
+                SnakeHead.setRotation(180);
+                break;
+            
+            case 2:
+                SnakeHead.setRotation(-270);
+                break;
 
-        case 3:
-            SnakeHead.setRotation(0);
-            SnakeTail.setRotation(0);
-            break;
+            case 3:
+                SnakeHead.setRotation(0);
+               break;
 
-        default:
-            break;
+            default:
+                break;
+        }
+
+        switch (DirectionOfSnakeBackHead) 
+        {
+            case 0:
+                SnakeBackHead.setRotation(-90);
+                break;
+            
+            case 1:
+                SnakeBackHead.setRotation(180);
+                break;
+            
+            case 2:
+                SnakeBackHead.setRotation(-270);
+                break;
+
+            case 3:
+                   SnakeBackHead.setRotation(0);
+                break;
+
+            default:
+                break;      
         }
     }
 
-    short DirectionChanger (Event& event, short& CurrentDirection, GameTime& gameTime)
+    short DirectionChanger (Event& event, GameTime& gameTime)
     {
+        DirectionOfSnakeBackHead = CurrentDirectionSnakeIsGoing;
         if (IsKeyPressed(event ,Keyboard::W) || IsKeyPressed(event, Keyboard::Up))
         {
-            if (CurrentDirection != 3) 
+            if (CurrentDirectionSnakeIsGoing != 3) 
             {
-                CurrentDirection = 1;
+                CurrentDirectionSnakeIsGoing = 1;
             }
         }
         else if (IsKeyPressed(event, Keyboard::A) || IsKeyPressed(event, Keyboard::Left))
         {
-            if (CurrentDirection != 0) 
+            if (CurrentDirectionSnakeIsGoing != 0) 
             {
-                CurrentDirection = 2;
+                CurrentDirectionSnakeIsGoing = 2;
             }
         }
         else if (IsKeyPressed(event, Keyboard::S) || IsKeyPressed(event, Keyboard::Down))
         {
-            if (CurrentDirection != 1) 
+            if (CurrentDirectionSnakeIsGoing != 1) 
             {
-                CurrentDirection = 3;
+                CurrentDirectionSnakeIsGoing = 3;
             }
         }
         else if (IsKeyPressed(event, Keyboard::D) || IsKeyPressed(event, Keyboard::Right))
         {
-            if (CurrentDirection != 2) 
+            if (CurrentDirectionSnakeIsGoing != 2) 
             {
-                CurrentDirection = 0;
+                CurrentDirectionSnakeIsGoing = 0;
             }
         }
-        return CurrentDirection;
+        return CurrentDirectionSnakeIsGoing;
     }
 
     void MoveSnakeHead (Event& event, GameTime& gameTime)
-{
-    CurrentDirectionSnakeIsGoing = DirectionChanger(event, CurrentDirectionSnakeIsGoing, gameTime);
-    if (gameTime.HasXMiliscondsPassed(gameTime.ClockForMovement, gameTime.FixedTimeForNextMovement)) 
     {
-        Vector2f PrivousPos = SnakeHead.getPosition();
-        Vector2f Pos = PrivousPos;
-
-        switch (CurrentDirectionSnakeIsGoing)
+        CurrentDirectionSnakeIsGoing = DirectionChanger(event, gameTime);
+        if (gameTime.HasXMiliscondsPassed(gameTime.ClockForMovement, gameTime.FixedTimeForNextMovement))
         {
-        case 0: Pos.x += 32; break;
-        case 1: Pos.y -= 32; break;
-        case 2: Pos.x -= 32; break;
-        case 3: Pos.y += 32; break;
+            Vector2f PrivousPos = SnakeHead.getPosition();
+            Vector2f Pos = PrivousPos;
+            array<Vector2f, 396> SnakeBodyPosCopy = SnakeBodyPosition;
+            array<short, 396> SnakeBodyAngleCopy = SnakeBodyAngle;
+            Vector2f SnakeBackHeadPrivousPos = SnakeBackHead.getPosition();
+            short SnakeBackHeadPrivousAngle = SnakeBackHead.getRotation();
+            short CurrentVector2fsSet = 1;
+
+            switch (CurrentDirectionSnakeIsGoing)
+            {
+                case 0: Pos.x += 32; break;
+                case 1: Pos.y -= 32; break;
+                case 2: Pos.x -= 32; break;
+                case 3: Pos.y += 32; break;
+            }
+
+            if (Pos.x >= 640) Pos.x = 608 + 16;
+            if (Pos.x < 0)    Pos.x = 16;
+            if (Pos.y >= 640) Pos.y = 608 + 16;
+            if (Pos.y < 0)    Pos.y = 16;
+
+            if (Pos == PrivousPos)
+            {
+                gameTime.ClockForMovement.restart();
+                return;
+            }
+
+            for (short i = 1; i <= 395; i++) 
+            {
+                SnakeBodyPosition[i] = SnakeBodyPosCopy[i-1];
+            }
+
+            for (short i = 1; i <= 395; i++)
+            {
+                SnakeBodyAngle[i] = SnakeBodyAngleCopy[i-1];
+            }
+
+            SnakeBodyPosition[0] = SnakeBackHeadPrivousPos;
+            SnakeBodyAngle[0] = SnakeBackHeadPrivousAngle;
+            SnakeHead.setPosition(Pos);
+            SnakeBackHead.setPosition(PrivousPos);
+
+            FixSnakeRotation();
+
+            gameTime.RestartAllClocks();
+            HasFoodEaten();
         }
-
-        if (Pos.x >= 640) Pos.x = 608 + 16;
-        if (Pos.x < 0)    Pos.x = 16;
-        if (Pos.y >= 640) Pos.y = 608 + 16;
-        if (Pos.y < 0)    Pos.y = 16;
-
-        SnakeHead.setPosition(Pos);
-        if (Pos != PrivousPos) 
-        {
-            SnakeTail.setPosition(PrivousPos);
-        }
-        FixSnakeRotation();
-
-        // The ONLY restart point for these two clocks — locked to the same instant as movement.
-        gameTime.RestartAllClocks();
     }
-}
+
+    void AddToSnakeBody ()
+    {
+        SnakeBodyPosition[CurrentSnakelenth + 1] = SnakeBodyPosition[CurrentSnakelenth]; 
+        CurrentSnakelenth++;
+    }
+
+    void SpawnSnakeFood ()
+    {
+        if (HasSnakeFoodEaten) 
+        {
+            short RandomXCord = rand() % 20;
+            short RandomYCord = rand() % 20;
+            Vector2f NextPos = Vector2f (RandomXCord + 16, RandomYCord + 16);
+            // while (!(SnakeHead.getPosition() == NextPos && SnakeBackHead.getPosition() == NextPos)) 
+            // {
+            //     SnakeFood.setPosition(NextPos);
+            //     HasSnakeFoodEaten = false;
+            // }
+            if (SnakeHead.getPosition() != Vector2f((RandomXCord * 32) + 16, (RandomYCord * 32) + 16) && SnakeBackHead.getPosition() != Vector2f((RandomXCord * 32) + 16, (RandomYCord * 32) + 16)) 
+            {
+                SnakeFood.setPosition(Vector2f((RandomXCord * 32) + 16, (RandomYCord * 32) + 16));
+                HasSnakeFoodEaten = false;
+            }
+        }
+    }
+
+    void HasFoodEaten ()
+    {
+        if (SnakeBackHead.getPosition() == SnakeFood.getPosition())
+        {
+            HasSnakeFoodEaten = true;
+            SpawnSnakeFood();
+            CurrentScore++;
+            AddToSnakeBody();
+        }
+    }
 };
 
+struct UI 
+{
+    bool HasScoreBoardTextureLoaded = false;
+    bool HasScoreFontLoded = false;
+    RectangleShape ScoreBoard;
+    Texture ScoreBoardTexture;
+    Text Score;
+    Font ScoreFont;
+    Clock ClockForScoreBoard;
+
+    UI () 
+    {
+        ScoreBoard.setSize(Vector2f(96, 32));
+        ScoreBoard.setOrigin(Vector2f(48, 16));
+        ScoreBoard.setPosition(Vector2f(48, 16));
+
+        Score.setPosition(Vector2f(0, -5));
+        Score.setStyle(sf::Text::Bold);
+
+        ClockForScoreBoard.restart();
+    }
+
+    void ChangeScore (Snake& snake)
+    {
+        Score.setString(to_string(snake.CurrentScore));
+    }
+
+    void RefreshClock ()
+    {
+        if (ClockForScoreBoard.getElapsedTime() >= seconds(1)) 
+        {
+            ClockForScoreBoard.restart();
+        }
+    }
+
+    void MoveScoreBoardInTheScreenAndDrawThem (RenderWindow& window, Snake& snake)
+    {
+        if 
+        (
+            snake.SnakeHead.getPosition() != Vector2f(16, 16) && snake.SnakeHead.getPosition() != Vector2f(32, 16) && snake.SnakeHead.getPosition() != Vector2f(48, 16) && 
+            snake.SnakeFood.getPosition() != Vector2f(16, 16) && snake.SnakeFood.getPosition() != Vector2f(32, 16) && snake.SnakeFood.getPosition() != Vector2f(48, 16)    
+        ) 
+        {
+            window.draw(ScoreBoard);
+            window.draw(Score);
+        }
+    }
+
+    void LoadTextureFromDiskOfScoreBoard ()
+    {
+        if (!HasScoreBoardTextureLoaded) 
+        {
+            if (!ScoreBoardTexture.loadFromFile("./Assets/UI/ScoreBoard.png")) 
+            {
+                cout << "Texture from ./Assets/UI/ScoreBoard.png could not be loaded properly\n";
+                
+            }
+            else 
+            {
+                HasScoreBoardTextureLoaded = true;
+                cout << "Texture from ./Assets/UI/ScoreBoard.png is loaded properly\n";
+                ScoreBoard.setTexture(&ScoreBoardTexture);
+            }
+        }
+        return; 
+    }
+
+    void LoadScoreFontAndSetIt ()
+    {
+        if (!HasScoreFontLoded)
+        {
+            if (!ScoreFont.loadFromFile("./Assets/UI/HomeVideo.ttf"))
+            {
+                cout << "Score Font Could Not Load Properly\n";
+            }
+            else 
+            {
+                cout << "Score Font Was Loded Properly\n";
+                HasScoreFontLoded = true;
+                Score.setFont(ScoreFont);
+            }
+        }
+    }
+};
