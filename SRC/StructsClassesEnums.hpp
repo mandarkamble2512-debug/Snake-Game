@@ -157,10 +157,12 @@ struct Snake
     RectangleShape SnakeBackTail;
     RectangleShape SnakeFood;
     RectangleShape SnakeDeathHead;
+    RectangleShape SnakeBody;
     Texture SnakeFoodTexture;
     Texture SnakeDeathHeadTexture;
     Texture SnakeBodyTexture;
-    array<RectangleShape, 396> SnakeBody;
+    array<Vector2f, 396> SnakeBodyPosition;
+    array<short, 396> SnakeBodyAngle;
     array<Texture, 16> SnakeTextureOfSnakeHeadLeaving;
     array<Texture, 34> SnakeTextureOfSnakeHeadEntering;
 
@@ -195,15 +197,22 @@ struct Snake
         SnakeDeathHead.setFillColor(Color(255, 224, 0));
         SnakeDeathHead.setOrigin(Vector2f(16, 16));
         SnakeDeathHead.setPosition(SnakeHead.getPosition());
+
+        SnakeBody.setSize(Vector2f(32, 32));
+        SnakeBody.setFillColor(Color(72, 118, 236));
+        SnakeBody.setOrigin(Vector2f(16, 16));
+        SnakeBody.setPosition(Vector2f(0, 0));
     }
     
     void DrawSnake(RenderWindow& window)
     {
-        short i = 0;
-        for (short i; i <= CurrentSnakelenth; i++) 
+        for (short i = 0; i < CurrentSnakelenth; i++)
         {
-            window.draw(SnakeBody[i]);
+            SnakeBody.setPosition(SnakeBodyPosition[i]);
+            SnakeBody.setRotation(SnakeBodyAngle[i]);
+            window.draw(SnakeBody);
         }
+
         window.draw(SnakeFood);
         window.draw(SnakeHead);
         window.draw(SnakeBackHead);
@@ -350,7 +359,7 @@ struct Snake
         return;
     }
 
-    void LoadTextureFromDiskOfSnakeBody ()
+    void LoadTextureFromDiskOfSnakeBodyAndSetIt ()
     {
         if (!HasSnakeBodyTextureLoaded) 
         {
@@ -364,6 +373,7 @@ struct Snake
 
                 cout << "Texture from ./Assets/Animation/SnakeBody.png is loaded properly\n";
                 HasSnakeBodyTextureLoaded = true;
+                SnakeBody.setTexture(&SnakeBodyTexture);
             }
             return;
         }
@@ -375,6 +385,7 @@ struct Snake
         LoadTextureFromDiskOfSnakeHeadLeavingAnimation();
         LoadTextureFromDiskOfSnakeFood();
         LoadTextureFromDiskOfSnakeDeathHeadAndSetIt();
+        LoadTextureFromDiskOfSnakeBodyAndSetIt();
     }
 
     void PlayAnimationForSnakeHead (GameTime& gameTime)
@@ -393,6 +404,7 @@ struct Snake
 
     void FixSnakeRotation ()
     {
+        // array<short, 396> Angle;
         switch (CurrentDirectionSnakeIsGoing)
         {
             case 0:
@@ -479,9 +491,11 @@ struct Snake
         {
             Vector2f PrivousPos = SnakeHead.getPosition();
             Vector2f Pos = PrivousPos;
-
+            array<Vector2f, 396> SnakeBodyPosCopy = SnakeBodyPosition;
+            array<short, 396> SnakeBodyAngleCopy = SnakeBodyAngle;
             Vector2f SnakeBackHeadPrivousPos = SnakeBackHead.getPosition();
             short SnakeBackHeadPrivousAngle = SnakeBackHead.getRotation();
+            short CurrentVector2fsSet = 1;
 
             switch (CurrentDirectionSnakeIsGoing)
             {
@@ -502,41 +516,32 @@ struct Snake
                 return;
             }
 
-            for (short i; i <= CurrentSnakelenth; i++) 
+            for (short i = 1; i <= 395; i++) 
             {
-                SnakeBody[i].setPosition(SnakeBackHeadPrivousPos);
-                SnakeBody[i].setRotation(SnakeBackHeadPrivousAngle);
+                SnakeBodyPosition[i] = SnakeBodyPosCopy[i-1];
             }
 
+            for (short i = 1; i <= 395; i++)
+            {
+                SnakeBodyAngle[i] = SnakeBodyAngleCopy[i-1];
+            }
+
+            SnakeBodyPosition[0] = SnakeBackHeadPrivousPos;
+            SnakeBodyAngle[0] = SnakeBackHeadPrivousAngle;
             SnakeHead.setPosition(Pos);
             SnakeBackHead.setPosition(PrivousPos);
+
             FixSnakeRotation();
+
             gameTime.RestartAllClocks();
             HasFoodEaten();
         }
     }
 
-    RectangleShape ReturnASnakeBody ()
-    {
-        RectangleShape BodyPart;
-
-        BodyPart.setSize(Vector2f(32, 32));
-        if (HasSnakeBodyTextureLoaded) 
-        {
-            BodyPart.setTexture(&SnakeBodyTexture);
-        }
-        else 
-        {
-            BodyPart.setTexture(&SnakeTextureOfSnakeHeadLeaving[15]);
-        }
-        BodyPart.setOrigin(Vector2f(16, 16));
-
-        return BodyPart;
-    }
-
     void AddToSnakeBody ()
     {
-        SnakeBody[CurrentSnakelenth] = ReturnASnakeBody();
+        SnakeBodyPosition[CurrentSnakelenth + 1] = SnakeBodyPosition[CurrentSnakelenth]; 
+        CurrentSnakelenth++;
     }
 
     void SpawnSnakeFood ()
