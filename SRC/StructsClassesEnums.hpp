@@ -397,7 +397,7 @@ struct Snake
     {
         if (!HasSnakeTailEnteringTextureLoaded) 
         {
-            string SpriteLocation[30] = 
+            string SpriteLocation[30] =
             {
                 "./Assets/Animation/Snake-Tail-Entering-The-Box/pixil-frame-0.png",
                 "./Assets/Animation/Snake-Tail-Entering-The-Box/pixil-frame-1.png",
@@ -430,19 +430,6 @@ struct Snake
                 "./Assets/Animation/Snake-Tail-Entering-The-Box/pixil-frame-29.png",
                 "./Assets/Animation/Snake-Tail-Entering-The-Box/pixil-frame-30.png"
             }; // ./Assets/Animation/Snake-Tail-Entering-The-Box
-
-            // for (short i = 0; i < 31; i++) 
-            // {
-            //     if (!SnakeTextureOfSnakeTailEntering[i].loadFromFile(SpriteLocation[i])) 
-            //     {
-            //         cout << SpriteLocation[i] << " Cannot be loaded properly \n";
-            //         return;
-            //     }
-            //     else 
-            //     {
-            //         cout << SpriteLocation[i] << " Is loaded properly \n";
-            //     }
-            // }
 
             for (short i = 0; i < 30; i++) 
             {
