@@ -23,6 +23,7 @@ void GameLoop(RenderWindow& window, Event& event, Snake& snake, GameTime& gameTi
 
     snake.MoveSnakeHead(event, gameTime);
     snake.PlayAnimationForSnakeHead(gameTime);
+    snake.PlayAnimationForSnakeTail(gameTime);
     snake.DrawSnake(window);
 
     ui.ChangeScore(snake);

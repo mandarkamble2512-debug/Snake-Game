@@ -75,18 +75,19 @@ struct GameTime
     Time FixedTimeForNextFrameInSnakeHeadEntering = microseconds(7575); // 7812.5
     Time FixedTimeForNextFrameInSnakeHeadLeaving = microseconds(7575);  // 15625
     Time FixedTimeForNextFrameInSnakeTailEntering = microseconds(8064); // 8064.5161290322585 
-    Time FixedTimeForNextFrameInSnakeTailLleaving = microseconds(7812); // 7812.5
+    Time FixedTimeForNextFrameInSnakeTailLeaving = microseconds(7812); // 7812.5
     Time FixedTimeForNextMovement = microseconds(250000);
     Time FixedTimeForScoreBoardToMove = microseconds(1000000);
 
     Time TimeNow;
     Time OldTimeNow;
     
-    GameTime ()
+    void RestartAllClocks ()
     {
         ClockForAnimtaionOfSnakeHeadEntering.restart();
         ClockForAnimationOfSnakeHeadLeaving.restart();
         ClockForAnimationOfSnakeTailEntring.restart();
+        ClockForAnimationOfSnakeTailLeaving.restart();
         ClockForMovement.restart();
     }
 
@@ -103,13 +104,6 @@ struct GameTime
             return true;
         }
         return false;
-    }
-
-    void RestartAllClocks ()
-    {
-        ClockForAnimtaionOfSnakeHeadEntering.restart();
-        ClockForAnimationOfSnakeHeadLeaving.restart();
-        ClockForMovement.restart();
     }
 };
 
@@ -150,6 +144,8 @@ struct Snake
     short CurrentSnakelenth = 0;
     short CurrentDirectionSnakeIsGoing = 0;
     short DirectionOfSnakeBackHead = CurrentDirectionSnakeIsGoing;
+    short CurrentDirectionSnakeTailIsGoing = 0;
+    short CurrentDirectionSnakeBackTailIsGoing = 0;
     short CurrentScore = 0; 
     /*
         0 denotes towards X
@@ -349,7 +345,7 @@ struct Snake
     {
         if (!HasSnakeTailLeavingTextureLoaded)
         {
-            string SpriteLocation[31] =
+            string SpriteLocation[32] =
             {
                 "./Assets/Animation/Snake-Tail-Leaving-The-Box/pixil-frame-0.png",
                 "./Assets/Animation/Snake-Tail-Leaving-The-Box/pixil-frame-1.png",
@@ -382,9 +378,10 @@ struct Snake
                 "./Assets/Animation/Snake-Tail-Leaving-The-Box/pixil-frame-28.png",
                 "./Assets/Animation/Snake-Tail-Leaving-The-Box/pixil-frame-29.png",
                 "./Assets/Animation/Snake-Tail-Leaving-The-Box/pixil-frame-30.png",
+                "./Assets/Animation/Snake-Tail-Leaving-The-Box/pixil-frame-31.png"
             }; // ./Assets/Animation/Snake-Tail-Leaving-The-Box
 
-            for (short i = 0; i < 30; i++) 
+            for (short i = 0; i < 32; i++) 
             {
                 if (!SnakeTextureOfSnakeTailLeaving[i].loadFromFile(SpriteLocation[i])) 
                 {
@@ -405,7 +402,7 @@ struct Snake
     {
         if (!HasSnakeTailEnteringTextureLoaded) 
         {
-            string SpriteLocation[30] =
+            string SpriteLocation[31] =
             {
                 "./Assets/Animation/Snake-Tail-Entering-The-Box/pixil-frame-0.png",
                 "./Assets/Animation/Snake-Tail-Entering-The-Box/pixil-frame-1.png",
@@ -430,6 +427,7 @@ struct Snake
                 "./Assets/Animation/Snake-Tail-Entering-The-Box/pixil-frame-20.png",
                 "./Assets/Animation/Snake-Tail-Entering-The-Box/pixil-frame-21.png",
                 "./Assets/Animation/Snake-Tail-Entering-The-Box/pixil-frame-22.png",
+                "./Assets/Animation/Snake-Tail-Entering-The-Box/pixil-frame-23.png",
                 "./Assets/Animation/Snake-Tail-Entering-The-Box/pixil-frame-24.png",
                 "./Assets/Animation/Snake-Tail-Entering-The-Box/pixil-frame-25.png",
                 "./Assets/Animation/Snake-Tail-Entering-The-Box/pixil-frame-26.png",
@@ -439,7 +437,7 @@ struct Snake
                 "./Assets/Animation/Snake-Tail-Entering-The-Box/pixil-frame-30.png"
             }; // ./Assets/Animation/Snake-Tail-Entering-The-Box
 
-            for (short i = 0; i < 30; i++) 
+            for (short i = 0; i < 31; i++) 
             {
                 if (!SnakeTextureOfSnakeTailEntering[i].loadFromFile(SpriteLocation[i])) 
                 {
@@ -487,23 +485,34 @@ struct Snake
 
     void PlayAnimationForSnakeHead (GameTime& gameTime)
     {
-            long long elapsedUs = gameTime.ClockForAnimtaionOfSnakeHeadEntering.getElapsedTime().asMicroseconds();
-            long long frameUs   = gameTime.FixedTimeForNextFrameInSnakeHeadEntering.asMicroseconds();
+        long long elapsedUs = gameTime.ClockForAnimtaionOfSnakeHeadEntering.getElapsedTime().asMicroseconds();
+        long long frameUs   = gameTime.FixedTimeForNextFrameInSnakeHeadEntering.asMicroseconds();
 
-            long long frame = elapsedUs / frameUs;
+        long long frame = elapsedUs / frameUs;
 
-            short enteringFrame = static_cast<short>(frame > 32 ? 32 : frame);
-            SnakeHead.setTexture(&SnakeTextureOfSnakeHeadEntering.at(enteringFrame));
+        short enteringFrame = static_cast<short>(frame > 32 ? 32 : frame);
+        SnakeHead.setTexture(&SnakeTextureOfSnakeHeadEntering.at(enteringFrame));
 
-            short leavingFrame = static_cast<short>(frame > 15 ? 15 : frame);
-            SnakeBackHead.setTexture(&SnakeTextureOfSnakeHeadLeaving.at(leavingFrame));
+        short leavingFrame = static_cast<short>(frame > 15 ? 15 : frame);
+        SnakeBackHead.setTexture(&SnakeTextureOfSnakeHeadLeaving.at(leavingFrame));
     }
 
-    
+    void PlayAnimationForSnakeTail (GameTime& gameTime)
+    {
+        long long ElapsedUs = gameTime.ClockForAnimationOfSnakeTailEntring.getElapsedTime().asMicroseconds();
+        long long FrameUs = gameTime.FixedTimeForNextFrameInSnakeTailEntering.asMicroseconds();
+
+        long long Frame = ElapsedUs / FrameUs;
+
+        short EnteringFrame = static_cast<short>(Frame > 30 ? 30 : Frame);
+        SnakeTail.setTexture(&SnakeTextureOfSnakeTailEntering.at(EnteringFrame));
+
+        short LeavingFrame = static_cast<short>(Frame > 31 ? 31 : Frame);
+        SnakeBackTail.setTexture(&SnakeTextureOfSnakeTailLeaving.at(LeavingFrame));
+    }
 
     void FixSnakeRotation ()
     {
-        // array<short, 396> Angle;
         switch (CurrentDirectionSnakeIsGoing)
         {
             case 0:
@@ -547,6 +556,12 @@ struct Snake
             default:
                 break;      
         }
+
+        short PrivouSnakeBodydirection = SnakeBodyAngle[CurrentSnakelenth];
+        short PrivousSnakTailDirection = PrivouSnakeBodydirection;
+
+        SnakeTail.setRotation(PrivouSnakeBodydirection);
+        SnakeBackTail.setRotation(PrivousSnakTailDirection);
     }
 
     short DirectionChanger (Event& event, GameTime& gameTime)
