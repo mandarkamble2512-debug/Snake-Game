@@ -208,6 +208,9 @@ struct Snake
     
     void DrawSnake(RenderWindow& window)
     {
+        window.draw(SnakeBackTail);
+        window.draw(SnakeTail);
+
         for (short i = 0; i < CurrentSnakelenth; i++)
         {
             SnakeBody.setPosition(SnakeBodyPosition[i]);
@@ -496,6 +499,8 @@ struct Snake
             SnakeBackHead.setTexture(&SnakeTextureOfSnakeHeadLeaving.at(leavingFrame));
     }
 
+    
+
     void FixSnakeRotation ()
     {
         // array<short, 396> Angle;
@@ -588,6 +593,7 @@ struct Snake
             array<Vector2f, 396> SnakeBodyPosCopy = SnakeBodyPosition;
             array<short, 396> SnakeBodyAngleCopy = SnakeBodyAngle;
             Vector2f SnakeBackHeadPrivousPos = SnakeBackHead.getPosition();
+            Vector2f SnakeTailePrivousPos = SnakeTail.getPosition();
             short SnakeBackHeadPrivousAngle = SnakeBackHead.getRotation();
             short CurrentVector2fsSet = 1;
 
@@ -619,9 +625,12 @@ struct Snake
             {
                 SnakeBodyAngle[i] = SnakeBodyAngleCopy[i-1];
             }
-
             SnakeBodyPosition[0] = SnakeBackHeadPrivousPos;
             SnakeBodyAngle[0] = SnakeBackHeadPrivousAngle;
+
+            SnakeTail.setPosition(SnakeBodyPosition[CurrentSnakelenth]);
+            SnakeBackTail.setPosition(SnakeTailePrivousPos);
+
             SnakeHead.setPosition(Pos);
             SnakeBackHead.setPosition(PrivousPos);
 
