@@ -68,20 +68,26 @@ struct GameTime
     Clock ClockForMovement;
     Clock ClockForAnimationOfSnakeHeadLeaving;
     Clock ClockForAnimtaionOfSnakeHeadEntering;
+    Clock ClockForAnimationOfSnakeTailEntring;
+    Clock ClockForAnimationOfSnakeTailLeaving;
     Clock ClockForScoreBoard;
 
     Time FixedTimeForNextFrameInSnakeHeadEntering = microseconds(7575); // 7812.5
-    Time FixedTimeForNextFrameInSnakeHeadLeaving = microseconds(7575); // 15625
+    Time FixedTimeForNextFrameInSnakeHeadLeaving = microseconds(7575);  // 15625
+    Time FixedTimeForNextFrameInSnakeTailEntering = microseconds(8064); // 8064.5161290322585 
+    Time FixedTimeForNextFrameInSnakeTailLeaving = microseconds(7812); // 7812.5
     Time FixedTimeForNextMovement = microseconds(250000);
     Time FixedTimeForScoreBoardToMove = microseconds(1000000);
 
     Time TimeNow;
     Time OldTimeNow;
     
-    GameTime ()
+    void RestartAllClocks ()
     {
         ClockForAnimtaionOfSnakeHeadEntering.restart();
         ClockForAnimationOfSnakeHeadLeaving.restart();
+        ClockForAnimationOfSnakeTailEntring.restart();
+        ClockForAnimationOfSnakeTailLeaving.restart();
         ClockForMovement.restart();
     }
 
@@ -98,13 +104,6 @@ struct GameTime
             return true;
         }
         return false;
-    }
-
-    void RestartAllClocks ()
-    {
-        ClockForAnimtaionOfSnakeHeadEntering.restart();
-        ClockForAnimationOfSnakeHeadLeaving.restart();
-        ClockForMovement.restart();
     }
 };
 
@@ -135,8 +134,9 @@ struct Snake
 {
     bool HasSnakeHeadLeavingTexturesLoaded = false;
     bool HasSnakeHeadEnteringTextureLoaded  = false;
+    bool HasSnakeTailLeavingTextureLoaded = false;
+    bool HasSnakeTailEnteringTextureLoaded = false;
     bool HasSnakeFoodTextureLoaded = false;
-    bool HasSnakeDeathHeadTextureLoaded = false;
     bool HasSnakeBodyTextureLoaded = false; 
     bool HasSnakeFoodEaten = true;
     short CurrentTextureIndexOfSnakeHeadLeavingBoxAnimation = 0;
@@ -144,6 +144,8 @@ struct Snake
     short CurrentSnakelenth = 0;
     short CurrentDirectionSnakeIsGoing = 0;
     short DirectionOfSnakeBackHead = CurrentDirectionSnakeIsGoing;
+    short CurrentDirectionSnakeTailIsGoing = 0;
+    short CurrentDirectionSnakeBackTailIsGoing = 0;
     short CurrentScore = 0; 
     /*
         0 denotes towards X
@@ -164,6 +166,8 @@ struct Snake
     array<short, 396> SnakeBodyAngle;
     array<Texture, 16> SnakeTextureOfSnakeHeadLeaving;
     array<Texture, 34> SnakeTextureOfSnakeHeadEntering;
+    array<Texture, 32> SnakeTextureOfSnakeTailLeaving;
+    array<Texture, 31> SnakeTextureOfSnakeTailEntering;
 
     Snake ()
     {
@@ -200,6 +204,9 @@ struct Snake
     
     void DrawSnake(RenderWindow& window)
     {
+        window.draw(SnakeBackTail);
+        window.draw(SnakeTail);
+
         for (short i = 0; i < CurrentSnakelenth; i++)
         {
             SnakeBody.setPosition(SnakeBodyPosition[i]);
@@ -334,6 +341,117 @@ struct Snake
         return;
     }
 
+    void LoadTextureFromDiskOfSnakeTailLeavingAnimation ()
+    {
+        if (!HasSnakeTailLeavingTextureLoaded)
+        {
+            string SpriteLocation[32] =
+            {
+                "./Assets/Animation/Snake-Tail-Leaving-The-Box/pixil-frame-0.png",
+                "./Assets/Animation/Snake-Tail-Leaving-The-Box/pixil-frame-1.png",
+                "./Assets/Animation/Snake-Tail-Leaving-The-Box/pixil-frame-2.png",
+                "./Assets/Animation/Snake-Tail-Leaving-The-Box/pixil-frame-3.png",
+                "./Assets/Animation/Snake-Tail-Leaving-The-Box/pixil-frame-4.png",
+                "./Assets/Animation/Snake-Tail-Leaving-The-Box/pixil-frame-5.png",
+                "./Assets/Animation/Snake-Tail-Leaving-The-Box/pixil-frame-6.png",
+                "./Assets/Animation/Snake-Tail-Leaving-The-Box/pixil-frame-7.png",
+                "./Assets/Animation/Snake-Tail-Leaving-The-Box/pixil-frame-8.png",
+                "./Assets/Animation/Snake-Tail-Leaving-The-Box/pixil-frame-9.png",
+                "./Assets/Animation/Snake-Tail-Leaving-The-Box/pixil-frame-10.png",
+                "./Assets/Animation/Snake-Tail-Leaving-The-Box/pixil-frame-11.png",
+                "./Assets/Animation/Snake-Tail-Leaving-The-Box/pixil-frame-12.png",
+                "./Assets/Animation/Snake-Tail-Leaving-The-Box/pixil-frame-13.png",
+                "./Assets/Animation/Snake-Tail-Leaving-The-Box/pixil-frame-14.png",
+                "./Assets/Animation/Snake-Tail-Leaving-The-Box/pixil-frame-15.png",
+                "./Assets/Animation/Snake-Tail-Leaving-The-Box/pixil-frame-16.png",
+                "./Assets/Animation/Snake-Tail-Leaving-The-Box/pixil-frame-17.png",
+                "./Assets/Animation/Snake-Tail-Leaving-The-Box/pixil-frame-18.png",
+                "./Assets/Animation/Snake-Tail-Leaving-The-Box/pixil-frame-19.png",
+                "./Assets/Animation/Snake-Tail-Leaving-The-Box/pixil-frame-20.png",
+                "./Assets/Animation/Snake-Tail-Leaving-The-Box/pixil-frame-21.png",
+                "./Assets/Animation/Snake-Tail-Leaving-The-Box/pixil-frame-22.png",
+                "./Assets/Animation/Snake-Tail-Leaving-The-Box/pixil-frame-23.png",
+                "./Assets/Animation/Snake-Tail-Leaving-The-Box/pixil-frame-24.png",
+                "./Assets/Animation/Snake-Tail-Leaving-The-Box/pixil-frame-25.png",
+                "./Assets/Animation/Snake-Tail-Leaving-The-Box/pixil-frame-26.png",
+                "./Assets/Animation/Snake-Tail-Leaving-The-Box/pixil-frame-27.png",
+                "./Assets/Animation/Snake-Tail-Leaving-The-Box/pixil-frame-28.png",
+                "./Assets/Animation/Snake-Tail-Leaving-The-Box/pixil-frame-29.png",
+                "./Assets/Animation/Snake-Tail-Leaving-The-Box/pixil-frame-30.png",
+                "./Assets/Animation/Snake-Tail-Leaving-The-Box/pixil-frame-31.png"
+            }; // ./Assets/Animation/Snake-Tail-Leaving-The-Box
+
+            for (short i = 0; i < 32; i++) 
+            {
+                if (!SnakeTextureOfSnakeTailLeaving[i].loadFromFile(SpriteLocation[i])) 
+                {
+                    cout << SpriteLocation[i] << " Cannot be loaded properly \n";
+                    return;
+                }
+                else
+                {
+                    cout << SpriteLocation[i] << " Is loaded properly \n";
+                }
+            }
+            HasSnakeTailLeavingTextureLoaded = true;
+        }
+        return;
+    }
+
+    void LoadTextureFromDiskOfSnakeTailEnteringAnimation ()
+    {
+        if (!HasSnakeTailEnteringTextureLoaded) 
+        {
+            string SpriteLocation[31] =
+            {
+                "./Assets/Animation/Snake-Tail-Entering-The-Box/pixil-frame-0.png",
+                "./Assets/Animation/Snake-Tail-Entering-The-Box/pixil-frame-1.png",
+                "./Assets/Animation/Snake-Tail-Entering-The-Box/pixil-frame-2.png",
+                "./Assets/Animation/Snake-Tail-Entering-The-Box/pixil-frame-3.png",
+                "./Assets/Animation/Snake-Tail-Entering-The-Box/pixil-frame-4.png",
+                "./Assets/Animation/Snake-Tail-Entering-The-Box/pixil-frame-5.png",
+                "./Assets/Animation/Snake-Tail-Entering-The-Box/pixil-frame-6.png",
+                "./Assets/Animation/Snake-Tail-Entering-The-Box/pixil-frame-7.png",
+                "./Assets/Animation/Snake-Tail-Entering-The-Box/pixil-frame-8.png",
+                "./Assets/Animation/Snake-Tail-Entering-The-Box/pixil-frame-9.png",
+                "./Assets/Animation/Snake-Tail-Entering-The-Box/pixil-frame-10.png",
+                "./Assets/Animation/Snake-Tail-Entering-The-Box/pixil-frame-11.png",
+                "./Assets/Animation/Snake-Tail-Entering-The-Box/pixil-frame-12.png",
+                "./Assets/Animation/Snake-Tail-Entering-The-Box/pixil-frame-13.png",
+                "./Assets/Animation/Snake-Tail-Entering-The-Box/pixil-frame-14.png",
+                "./Assets/Animation/Snake-Tail-Entering-The-Box/pixil-frame-15.png",
+                "./Assets/Animation/Snake-Tail-Entering-The-Box/pixil-frame-16.png",
+                "./Assets/Animation/Snake-Tail-Entering-The-Box/pixil-frame-17.png",
+                "./Assets/Animation/Snake-Tail-Entering-The-Box/pixil-frame-18.png",
+                "./Assets/Animation/Snake-Tail-Entering-The-Box/pixil-frame-19.png",
+                "./Assets/Animation/Snake-Tail-Entering-The-Box/pixil-frame-20.png",
+                "./Assets/Animation/Snake-Tail-Entering-The-Box/pixil-frame-21.png",
+                "./Assets/Animation/Snake-Tail-Entering-The-Box/pixil-frame-22.png",
+                "./Assets/Animation/Snake-Tail-Entering-The-Box/pixil-frame-23.png",
+                "./Assets/Animation/Snake-Tail-Entering-The-Box/pixil-frame-24.png",
+                "./Assets/Animation/Snake-Tail-Entering-The-Box/pixil-frame-25.png",
+                "./Assets/Animation/Snake-Tail-Entering-The-Box/pixil-frame-26.png",
+                "./Assets/Animation/Snake-Tail-Entering-The-Box/pixil-frame-27.png",
+                "./Assets/Animation/Snake-Tail-Entering-The-Box/pixil-frame-28.png",
+                "./Assets/Animation/Snake-Tail-Entering-The-Box/pixil-frame-29.png",
+                "./Assets/Animation/Snake-Tail-Entering-The-Box/pixil-frame-30.png"
+            }; // ./Assets/Animation/Snake-Tail-Entering-The-Box
+
+            for (short i = 0; i < 31; i++) 
+            {
+                if (!SnakeTextureOfSnakeTailEntering[i].loadFromFile(SpriteLocation[i])) 
+                {
+                    cout << SpriteLocation[i] << " Cannot be loaded properly \n";
+                    return;
+                }
+                else
+                {
+                    cout << SpriteLocation[i] << " Is loaded properly \n";
+                }
+            }
+            HasSnakeTailEnteringTextureLoaded = true;
+        }
+    }
 
     void LoadTextureFromDiskOfSnakeBodyAndSetIt ()
     {
@@ -359,27 +477,42 @@ struct Snake
     {
         LoadTextureFromDiskOfSnakeHeadEnteringaAnimation();
         LoadTextureFromDiskOfSnakeHeadLeavingAnimation();
+        LoadTextureFromDiskOfSnakeTailLeavingAnimation();
+        LoadTextureFromDiskOfSnakeTailEnteringAnimation();
         LoadTextureFromDiskOfSnakeFood();
         LoadTextureFromDiskOfSnakeBodyAndSetIt();
     }
 
     void PlayAnimationForSnakeHead (GameTime& gameTime)
     {
-            long long elapsedUs = gameTime.ClockForAnimtaionOfSnakeHeadEntering.getElapsedTime().asMicroseconds();
-            long long frameUs   = gameTime.FixedTimeForNextFrameInSnakeHeadEntering.asMicroseconds();
+        long long elapsedUs = gameTime.ClockForAnimtaionOfSnakeHeadEntering.getElapsedTime().asMicroseconds();
+        long long frameUs   = gameTime.FixedTimeForNextFrameInSnakeHeadEntering.asMicroseconds();
 
-            long long frame = elapsedUs / frameUs;
+        long long frame = elapsedUs / frameUs;
 
-            short enteringFrame = static_cast<short>(frame > 32 ? 32 : frame);
-            SnakeHead.setTexture(&SnakeTextureOfSnakeHeadEntering.at(enteringFrame));
+        short enteringFrame = static_cast<short>(frame > 32 ? 32 : frame);
+        SnakeHead.setTexture(&SnakeTextureOfSnakeHeadEntering.at(enteringFrame));
 
-            short leavingFrame = static_cast<short>(frame > 15 ? 15 : frame);
-            SnakeBackHead.setTexture(&SnakeTextureOfSnakeHeadLeaving.at(leavingFrame));
+        short leavingFrame = static_cast<short>(frame > 15 ? 15 : frame);
+        SnakeBackHead.setTexture(&SnakeTextureOfSnakeHeadLeaving.at(leavingFrame));
+    }
+
+    void PlayAnimationForSnakeTail (GameTime& gameTime)
+    {
+        long long ElapsedUs = gameTime.ClockForAnimationOfSnakeTailEntring.getElapsedTime().asMicroseconds();
+        long long FrameUs = gameTime.FixedTimeForNextFrameInSnakeTailEntering.asMicroseconds();
+
+        long long Frame = ElapsedUs / FrameUs;
+
+        short EnteringFrame = static_cast<short>(Frame > 30 ? 30 : Frame);
+        SnakeTail.setTexture(&SnakeTextureOfSnakeTailEntering.at(EnteringFrame));
+
+        short LeavingFrame = static_cast<short>(Frame > 31 ? 31 : Frame);
+        SnakeBackTail.setTexture(&SnakeTextureOfSnakeTailLeaving.at(LeavingFrame));
     }
 
     void FixSnakeRotation ()
     {
-        // array<short, 396> Angle;
         switch (CurrentDirectionSnakeIsGoing)
         {
             case 0:
@@ -423,6 +556,11 @@ struct Snake
             default:
                 break;      
         }
+
+        short PrivouSnakeBodydirection = SnakeBodyAngle[CurrentSnakelenth];
+        short PrivousSnakTailDirection = PrivouSnakeBodydirection;
+        SnakeTail.setRotation(PrivouSnakeBodydirection);
+        SnakeBackTail.setRotation(PrivousSnakTailDirection);
     }
 
     short DirectionChanger (Event& event, GameTime& gameTime)
@@ -469,6 +607,7 @@ struct Snake
             array<Vector2f, 396> SnakeBodyPosCopy = SnakeBodyPosition;
             array<short, 396> SnakeBodyAngleCopy = SnakeBodyAngle;
             Vector2f SnakeBackHeadPrivousPos = SnakeBackHead.getPosition();
+            Vector2f SnakeTailePrivousPos = SnakeTail.getPosition();
             short SnakeBackHeadPrivousAngle = SnakeBackHead.getRotation();
             short CurrentVector2fsSet = 1;
 
@@ -500,9 +639,12 @@ struct Snake
             {
                 SnakeBodyAngle[i] = SnakeBodyAngleCopy[i-1];
             }
-
             SnakeBodyPosition[0] = SnakeBackHeadPrivousPos;
             SnakeBodyAngle[0] = SnakeBackHeadPrivousAngle;
+
+            SnakeTail.setPosition(SnakeBodyPosition[CurrentSnakelenth]);
+            SnakeBackTail.setPosition(SnakeTailePrivousPos);
+
             SnakeHead.setPosition(Pos);
             SnakeBackHead.setPosition(PrivousPos);
 
