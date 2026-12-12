@@ -559,7 +559,6 @@ struct Snake
 
         short PrivouSnakeBodydirection = SnakeBodyAngle[CurrentSnakelenth];
         short PrivousSnakTailDirection = PrivouSnakeBodydirection;
-
         SnakeTail.setRotation(PrivouSnakeBodydirection);
         SnakeBackTail.setRotation(PrivousSnakTailDirection);
     }
