@@ -68,10 +68,14 @@ struct GameTime
     Clock ClockForMovement;
     Clock ClockForAnimationOfSnakeHeadLeaving;
     Clock ClockForAnimtaionOfSnakeHeadEntering;
+    Clock ClockForAnimationOfSnakeTailEntring;
+    Clock ClockForAnimationOfSnakeTailLeaving;
     Clock ClockForScoreBoard;
 
     Time FixedTimeForNextFrameInSnakeHeadEntering = microseconds(7575); // 7812.5
-    Time FixedTimeForNextFrameInSnakeHeadLeaving = microseconds(7575); // 15625
+    Time FixedTimeForNextFrameInSnakeHeadLeaving = microseconds(7575);  // 15625
+    Time FixedTimeForNextFrameInSnakeTailEntering = microseconds(8064); // 8064.5161290322585 
+    Time FixedTimeForNextFrameInSnakeTailLleaving = microseconds(7812); // 7812.5
     Time FixedTimeForNextMovement = microseconds(250000);
     Time FixedTimeForScoreBoardToMove = microseconds(1000000);
 
@@ -82,6 +86,7 @@ struct GameTime
     {
         ClockForAnimtaionOfSnakeHeadEntering.restart();
         ClockForAnimationOfSnakeHeadLeaving.restart();
+        ClockForAnimationOfSnakeTailEntring.restart();
         ClockForMovement.restart();
     }
 
