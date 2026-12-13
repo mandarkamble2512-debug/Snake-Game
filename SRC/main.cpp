@@ -14,30 +14,42 @@ using std::srand;
 using std::time;
 
 
-void GameLoop(RenderWindow& window, Event& event, Snake& snake, GameTime& gameTime, UI& ui)
+void GameLoop(RenderWindow& window, Event& event, Snake& snake, GameTime& gameTime, UI& ui, GameState& gameState)
 {
-    DrawScreenGrid(window);
-    snake.LoadTexturesOfSnake();
-    ui.LoadScoreFontAndSetIt();
-    ui.LoadTextureFromDiskOfScoreBoard();
+    switch (gameState) 
+    {
+        case GameState::Playing:
+            DrawScreenGrid(window);
+            snake.LoadTexturesOfSnake();
+            ui.UiWhilePlaying.LoadScoreFontAndSetIt();
+            ui.UiWhilePlaying.LoadTextureFromDiskOfScoreBoard();
 
-    snake.MoveSnakeHead(event, gameTime);
-    snake.PlayAnimationForSnakeHead(gameTime);
-    snake.PlayAnimationForSnakeTail(gameTime);
-    snake.DrawSnake(window);
+            snake.MoveSnakeHead(event, gameTime);
+            snake.PlayAnimationForSnakeHead(gameTime);
+            snake.PlayAnimationForSnakeTail(gameTime);
+            snake.DrawSnake(window);
 
-    ui.ChangeScore(snake);
-    ui.MoveScoreBoardInTheScreenAndDrawThem(window, snake);
-    ui.RefreshClock();
+            ui.UiWhilePlaying.ChangeScore(snake);
+            ui.UiWhilePlaying.MoveScoreBoardInTheScreenAndDrawThem(window, snake);
+            ui.UiWhilePlaying.RefreshClock();
+            break;
+        case GameState::HomeScreen:
+            DrawScreenGrid(window);
+            ui.UiWhileInHomeScreen.LoadTitleScreen();
+            ui.UiWhileInHomeScreen.LoadScoreFont();
+            ui.UiWhileInHomeScreen.DrawTheHomeScreen(window);
+    }
+
 }
 
 int main()
 {
     srand(time(NULL));
     RenderWindow window(VideoMode(640, 640), "Swift Snake");
-    Snake snake;
     UI ui;
+    Snake snake;
     GameTime gameTime;
+    GameState gameState = GameState::HomeScreen;
     while (window.isOpen())
     {
         Event event;
@@ -49,7 +61,7 @@ int main()
             }
         }
         window.clear(Color::Black);
-        GameLoop(window, event, snake, gameTime, ui);
+        GameLoop(window, event, snake, gameTime, ui, gameState);
         window.display();
     }
     return 0;

@@ -40,6 +40,12 @@ using std::filesystem::directory_iterator;
 using std::rand;
 using std::to_string;
 
+enum class GameState 
+{
+    Playing,
+    HomeScreen,
+};
+
 struct LightGreenSqure
 {
     RectangleShape GreenSqure;
@@ -693,7 +699,61 @@ struct Snake
     }
 };
 
-struct UI 
+struct UIWhileInHomeScreen 
+{
+    bool HasFontLoaded = false;
+    bool HasTitleScreenLoaded;
+    RectangleShape TitleScreenShape;
+    Texture TitleScreenTexture;
+    Font font;
+
+    UIWhileInHomeScreen ()
+    {
+        TitleScreenShape.setSize(Vector2f(560, 190));
+        TitleScreenShape.setOrigin(Vector2f(280, 95));
+        TitleScreenShape.setPosition(320, 127);    
+    }
+
+    void LoadScoreFont ()
+    {
+        if (!HasFontLoaded)
+        {
+            if (!font.loadFromFile("./Assets/UI/HomeVideo.ttf"))
+            {
+                cout << "Score Font Could Not Load Properly\n";
+            }
+            else 
+            {
+                cout << "Score Font Was Loded Properly\n";
+                HasFontLoaded = true;
+            }
+        }
+    }
+
+    void LoadTitleScreen ()
+    {
+        if (!HasTitleScreenLoaded)
+        {
+            if (!TitleScreenTexture.loadFromFile("./Assets/UI/TitleScreen.png")) 
+            {
+                cout << "TitleScreen Could not be loaded properly\n";
+            }
+            else 
+            {
+                cout << "TitleScreen was loaded properly\n";
+                HasTitleScreenLoaded = true;
+                TitleScreenShape.setTexture(&TitleScreenTexture);
+            }
+        }
+    }
+
+    void DrawTheHomeScreen (RenderWindow& window)
+    {
+        window.draw(TitleScreenShape);
+    }
+};
+
+struct UIWhilePlaying 
 {
     bool HasScoreBoardTextureLoaded = false;
     bool HasScoreFontLoded = false;
@@ -703,7 +763,7 @@ struct UI
     Font ScoreFont;
     Clock ClockForScoreBoard;
 
-    UI () 
+    UIWhilePlaying () 
     {
         ScoreBoard.setSize(Vector2f(96, 32));
         ScoreBoard.setOrigin(Vector2f(48, 16));
@@ -770,10 +830,16 @@ struct UI
             }
             else 
             {
-                cout << "Score Font Was Loded Properly\n";
+                cout << "Score Font Was Loaded Properly\n";
                 HasScoreFontLoded = true;
                 Score.setFont(ScoreFont);
             }
         }
     }
+};
+
+struct UI 
+{
+    UIWhilePlaying UiWhilePlaying;
+    UIWhileInHomeScreen UiWhileInHomeScreen;
 };
