@@ -702,7 +702,7 @@ struct Snake
 struct UIWhileInHomeScreen 
 {
     bool HasFontLoaded = false;
-    bool HasTitleScreenLoaded;
+    bool HasTitleScreenLoaded = false;
     RectangleShape TitleScreenShape;
     Texture TitleScreenTexture;
     Font font;
