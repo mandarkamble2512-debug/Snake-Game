@@ -35,8 +35,9 @@ void GameLoop(RenderWindow& window, Event& event, Snake& snake, GameTime& gameTi
             break;
         case GameState::HomeScreen:
             DrawScreenGrid(window);
-            ui.UiWhileInHomeScreen.LoadTitleScreen();
+            ui.UiWhileInHomeScreen.LoadTitleScreenFromDiskAndSetIt();
             ui.UiWhileInHomeScreen.LoadScoreFont();
+            ui.UiWhileInHomeScreen.LoadSnakeMascotTextureFromDisk();
             ui.UiWhileInHomeScreen.DrawTheHomeScreen(window);
     }
 

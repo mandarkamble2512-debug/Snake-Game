@@ -703,8 +703,11 @@ struct UIWhileInHomeScreen
 {
     bool HasFontLoaded = false;
     bool HasTitleScreenLoaded = false;
+    bool HasSnakeMascotLoaded = false;
     RectangleShape TitleScreenShape;
+    RectangleShape SnakeMascot;
     Texture TitleScreenTexture;
+    Texture SnakeMascotTecture;
     Font font;
 
     UIWhileInHomeScreen ()
@@ -712,6 +715,10 @@ struct UIWhileInHomeScreen
         TitleScreenShape.setSize(Vector2f(560, 190));
         TitleScreenShape.setOrigin(Vector2f(280, 95));
         TitleScreenShape.setPosition(320, 127);    
+        
+        SnakeMascot.setSize(Vector2f(576, 33));
+        SnakeMascot.setOrigin(Vector2f(288, 16.5));
+        SnakeMascot.setPosition(Vector2f(320 ,256));
     }
 
     void LoadScoreFont ()
@@ -730,7 +737,7 @@ struct UIWhileInHomeScreen
         }
     }
 
-    void LoadTitleScreen ()
+    void LoadTitleScreenFromDiskAndSetIt ()
     {
         if (!HasTitleScreenLoaded)
         {
@@ -747,9 +754,27 @@ struct UIWhileInHomeScreen
         }
     }
 
+    void LoadSnakeMascotTextureFromDisk ()
+    {
+        if (!HasSnakeMascotLoaded) 
+        {
+            if (!SnakeMascotTecture.loadFromFile("./Assets/UI/Full-Snake-Body.png")) 
+            {
+                cout << "Full-Snake-Body Could not be loaded properly\n";
+            }
+            else 
+            {
+                cout << "Full-Snake-Body was loaded properly\n";
+                HasSnakeMascotLoaded = true;
+                SnakeMascot.setTexture(&SnakeMascotTecture);
+            }
+        }
+    }
+
     void DrawTheHomeScreen (RenderWindow& window)
     {
         window.draw(TitleScreenShape);
+        window.draw(SnakeMascot);
     }
 };
 
