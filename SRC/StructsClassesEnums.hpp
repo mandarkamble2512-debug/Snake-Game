@@ -10,6 +10,9 @@
 #include <SFML/System/Clock.hpp>
 #include <SFML/System/Time.hpp>
 #include <SFML/System/Vector2.hpp>
+#include <SFML/Window/Event.hpp>
+#include <SFML/Window/Joystick.hpp>
+#include <SFML/Window/Mouse.hpp>
 #include <iostream>
 #include <string>
 #include <vector>
@@ -20,6 +23,7 @@
 using sf::RenderWindow;
 using sf::RectangleShape;
 using sf::Vector2f;
+using sf::Vector2i;
 using sf::Color;
 using sf::Texture;
 using sf::Text;
@@ -29,6 +33,7 @@ using sf::Time;
 using sf::microseconds;
 using sf::seconds;
 using sf::Font;
+using sf::Mouse;
 using std::cout;
 using std::vector;
 using std::string;
@@ -76,14 +81,12 @@ struct GameTime
     Clock ClockForAnimtaionOfSnakeHeadEntering;
     Clock ClockForAnimationOfSnakeTailEntring;
     Clock ClockForAnimationOfSnakeTailLeaving;
-    Clock ClockForScoreBoard;
 
     Time FixedTimeForNextFrameInSnakeHeadEntering = microseconds(7575); // 7812.5
     Time FixedTimeForNextFrameInSnakeHeadLeaving = microseconds(7575);  // 15625
     Time FixedTimeForNextFrameInSnakeTailEntering = microseconds(8064); // 8064.5161290322585 
     Time FixedTimeForNextFrameInSnakeTailLeaving = microseconds(7812); // 7812.5
     Time FixedTimeForNextMovement = microseconds(250000);
-    Time FixedTimeForScoreBoardToMove = microseconds(1000000);
 
     Time TimeNow;
     Time OldTimeNow;
@@ -701,14 +704,16 @@ struct Snake
 
 struct UIWhileInHomeScreen 
 {
-    bool HasFontLoaded = false;
-    bool HasTitleScreenLoaded = false;
-    bool HasSnakeMascotLoaded = false;
+    bool HasFontLoaded          = false;
+    bool HasTitleScreenLoaded   = false;
+    bool HasSnakeMascotLoaded   = false;
+    bool HasButtonTextureLoaded = false;
     RectangleShape TitleScreenShape;
     RectangleShape SnakeMascot;
     Texture TitleScreenTexture;
     Texture SnakeMascotTecture;
     Font font;
+    Text PlayText;
 
     UIWhileInHomeScreen ()
     {
@@ -719,9 +724,14 @@ struct UIWhileInHomeScreen
         SnakeMascot.setSize(Vector2f(576, 33));
         SnakeMascot.setOrigin(Vector2f(288, 16.5));
         SnakeMascot.setPosition(Vector2f(320 ,256));
+
+        PlayText.setString("Click anyware to Play");
+        PlayText.setCharacterSize(51);
+        PlayText.setPosition(Vector2f(0.5, 320));
+        PlayText.setFillColor(Color(28, 49, 97));
     }
 
-    void LoadScoreFont ()
+    void LoadScoreFontAndSetIt ()
     {
         if (!HasFontLoaded)
         {
@@ -733,6 +743,7 @@ struct UIWhileInHomeScreen
             {
                 cout << "Score Font Was Loded Properly\n";
                 HasFontLoaded = true;
+                PlayText.setFont(font);
             }
         }
     }
@@ -754,7 +765,7 @@ struct UIWhileInHomeScreen
         }
     }
 
-    void LoadSnakeMascotTextureFromDisk ()
+    void LoadSnakeMascotTextureFromDiskAndSetIt ()
     {
         if (!HasSnakeMascotLoaded) 
         {
@@ -771,10 +782,19 @@ struct UIWhileInHomeScreen
         }
     }
 
+    void IsPlayButtonClicked (Event& event, Vector2i& MousePos, GameState& gameState)
+    {
+        if (Mouse::isButtonPressed(Mouse::Left)) 
+        {
+                gameState = GameState::Playing;            
+        }
+    }
+
     void DrawTheHomeScreen (RenderWindow& window)
     {
         window.draw(TitleScreenShape);
         window.draw(SnakeMascot);
+        window.draw(PlayText);
     }
 };
 

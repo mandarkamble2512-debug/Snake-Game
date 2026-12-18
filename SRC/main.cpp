@@ -3,18 +3,22 @@
 #include "RenderObjects.hpp"
 #include "StructsClassesEnums.hpp"
 #include "logic.hpp"
+#include <SFML/System/Vector2.hpp>
+#include <SFML/Window/Mouse.hpp>
 #include <cstdlib>
 #include <ctime>
 
 using sf::RenderWindow;
 using sf::VideoMode;
+using sf::Vector2i;
 using sf::Event;
 using sf::Color;
+using sf::Mouse;
 using std::srand;
 using std::time;
 
 
-void GameLoop(RenderWindow& window, Event& event, Snake& snake, GameTime& gameTime, UI& ui, GameState& gameState)
+void GameLoop(RenderWindow& window, Event& event, Snake& snake, GameTime& gameTime, UI& ui, Vector2i& MoucePos,GameState& gameState)
 {
     switch (gameState) 
     {
@@ -36,8 +40,9 @@ void GameLoop(RenderWindow& window, Event& event, Snake& snake, GameTime& gameTi
         case GameState::HomeScreen:
             DrawScreenGrid(window);
             ui.UiWhileInHomeScreen.LoadTitleScreenFromDiskAndSetIt();
-            ui.UiWhileInHomeScreen.LoadScoreFont();
-            ui.UiWhileInHomeScreen.LoadSnakeMascotTextureFromDisk();
+            ui.UiWhileInHomeScreen.LoadScoreFontAndSetIt();
+            ui.UiWhileInHomeScreen.LoadSnakeMascotTextureFromDiskAndSetIt();
+            ui.UiWhileInHomeScreen.IsPlayButtonClicked(event, MoucePos, gameState);
             ui.UiWhileInHomeScreen.DrawTheHomeScreen(window);
     }
 
@@ -51,9 +56,11 @@ int main()
     Snake snake;
     GameTime gameTime;
     GameState gameState = GameState::HomeScreen;
+    Vector2i MousePos = Mouse::getPosition();
     while (window.isOpen())
     {
         Event event;
+        MousePos = Mouse::getPosition();
         while (window.pollEvent(event))
         {
             if (event.type == Event::Closed) 
@@ -62,7 +69,7 @@ int main()
             }
         }
         window.clear(Color::Black);
-        GameLoop(window, event, snake, gameTime, ui, gameState);
+        GameLoop(window, event, snake, gameTime, ui, MousePos,gameState);
         window.display();
     }
     return 0;
