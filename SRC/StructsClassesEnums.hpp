@@ -725,7 +725,7 @@ struct UIWhileInHomeScreen
         SnakeMascot.setOrigin(Vector2f(288, 16.5));
         SnakeMascot.setPosition(Vector2f(320 ,256));
 
-        PlayText.setString("Click anyware to Play");
+        PlayText.setString("Click anywhere to Play");
         PlayText.setCharacterSize(51);
         PlayText.setPosition(Vector2f(0.5, 320));
         PlayText.setFillColor(Color(28, 49, 97));
