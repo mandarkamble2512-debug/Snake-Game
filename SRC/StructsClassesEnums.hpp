@@ -10,6 +10,9 @@
 #include <SFML/System/Clock.hpp>
 #include <SFML/System/Time.hpp>
 #include <SFML/System/Vector2.hpp>
+#include <SFML/Window/Event.hpp>
+#include <SFML/Window/Joystick.hpp>
+#include <SFML/Window/Mouse.hpp>
 #include <iostream>
 #include <string>
 #include <vector>
@@ -20,6 +23,7 @@
 using sf::RenderWindow;
 using sf::RectangleShape;
 using sf::Vector2f;
+using sf::Vector2i;
 using sf::Color;
 using sf::Texture;
 using sf::Text;
@@ -29,6 +33,7 @@ using sf::Time;
 using sf::microseconds;
 using sf::seconds;
 using sf::Font;
+using sf::Mouse;
 using std::cout;
 using std::vector;
 using std::string;
@@ -39,6 +44,12 @@ using std::filesystem::is_directory;
 using std::filesystem::directory_iterator;
 using std::rand;
 using std::to_string;
+
+enum class GameState 
+{
+    Playing,
+    HomeScreen,
+};
 
 struct LightGreenSqure
 {
@@ -70,14 +81,12 @@ struct GameTime
     Clock ClockForAnimtaionOfSnakeHeadEntering;
     Clock ClockForAnimationOfSnakeTailEntring;
     Clock ClockForAnimationOfSnakeTailLeaving;
-    Clock ClockForScoreBoard;
 
     Time FixedTimeForNextFrameInSnakeHeadEntering = microseconds(7575); // 7812.5
     Time FixedTimeForNextFrameInSnakeHeadLeaving = microseconds(7575);  // 15625
     Time FixedTimeForNextFrameInSnakeTailEntering = microseconds(8064); // 8064.5161290322585 
     Time FixedTimeForNextFrameInSnakeTailLeaving = microseconds(7812); // 7812.5
     Time FixedTimeForNextMovement = microseconds(250000);
-    Time FixedTimeForScoreBoardToMove = microseconds(1000000);
 
     Time TimeNow;
     Time OldTimeNow;
@@ -693,7 +702,103 @@ struct Snake
     }
 };
 
-struct UI 
+struct UIWhileInHomeScreen 
+{
+    bool HasFontLoaded          = false;
+    bool HasTitleScreenLoaded   = false;
+    bool HasSnakeMascotLoaded   = false;
+    bool HasButtonTextureLoaded = false;
+    RectangleShape TitleScreenShape;
+    RectangleShape SnakeMascot;
+    Texture TitleScreenTexture;
+    Texture SnakeMascotTecture;
+    Font font;
+    Text PlayText;
+
+    UIWhileInHomeScreen ()
+    {
+        TitleScreenShape.setSize(Vector2f(560, 190));
+        TitleScreenShape.setOrigin(Vector2f(280, 95));
+        TitleScreenShape.setPosition(320, 127);    
+        
+        SnakeMascot.setSize(Vector2f(576, 33));
+        SnakeMascot.setOrigin(Vector2f(288, 16.5));
+        SnakeMascot.setPosition(Vector2f(320 ,256));
+
+        PlayText.setString("Click anywhere to Play");
+        PlayText.setCharacterSize(51);
+        PlayText.setPosition(Vector2f(0.5, 320));
+        PlayText.setFillColor(Color(28, 49, 97));
+    }
+
+    void LoadScoreFontAndSetIt ()
+    {
+        if (!HasFontLoaded)
+        {
+            if (!font.loadFromFile("./Assets/UI/HomeVideo.ttf"))
+            {
+                cout << "Score Font Could Not Load Properly\n";
+            }
+            else 
+            {
+                cout << "Score Font Was Loded Properly\n";
+                HasFontLoaded = true;
+                PlayText.setFont(font);
+            }
+        }
+    }
+
+    void LoadTitleScreenFromDiskAndSetIt ()
+    {
+        if (!HasTitleScreenLoaded)
+        {
+            if (!TitleScreenTexture.loadFromFile("./Assets/UI/TitleScreen.png")) 
+            {
+                cout << "TitleScreen Could not be loaded properly\n";
+            }
+            else 
+            {
+                cout << "TitleScreen was loaded properly\n";
+                HasTitleScreenLoaded = true;
+                TitleScreenShape.setTexture(&TitleScreenTexture);
+            }
+        }
+    }
+
+    void LoadSnakeMascotTextureFromDiskAndSetIt ()
+    {
+        if (!HasSnakeMascotLoaded) 
+        {
+            if (!SnakeMascotTecture.loadFromFile("./Assets/UI/Full-Snake-Body.png")) 
+            {
+                cout << "Full-Snake-Body Could not be loaded properly\n";
+            }
+            else 
+            {
+                cout << "Full-Snake-Body was loaded properly\n";
+                HasSnakeMascotLoaded = true;
+                SnakeMascot.setTexture(&SnakeMascotTecture);
+            }
+        }
+    }
+
+    void IsPlayButtonClicked (Event& event, Vector2i& MousePos, GameState& gameState)
+    {
+        if (Mouse::isButtonPressed(Mouse::Left)) 
+        {
+                gameState = GameState::Playing;            
+        }
+    }
+
+    void DrawTheHomeScreen (RenderWindow& window)
+    {
+        window.draw(TitleScreenShape);
+        window.draw(SnakeMascot);
+        window.draw(PlayText);
+    }
+};
+
+struct UIWhilePlaying 
 {
     bool HasScoreBoardTextureLoaded = false;
     bool HasScoreFontLoded = false;
@@ -703,7 +808,7 @@ struct UI
     Font ScoreFont;
     Clock ClockForScoreBoard;
 
-    UI () 
+    UIWhilePlaying () 
     {
         ScoreBoard.setSize(Vector2f(96, 32));
         ScoreBoard.setOrigin(Vector2f(48, 16));
@@ -770,10 +875,16 @@ struct UI
             }
             else 
             {
-                cout << "Score Font Was Loded Properly\n";
+                cout << "Score Font Was Loaded Properly\n";
                 HasScoreFontLoded = true;
                 Score.setFont(ScoreFont);
             }
         }
     }
+};
+
+struct UI 
+{
+    UIWhilePlaying UiWhilePlaying;
+    UIWhileInHomeScreen UiWhileInHomeScreen;
 };
