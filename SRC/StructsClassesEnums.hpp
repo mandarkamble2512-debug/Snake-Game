@@ -790,6 +790,13 @@ struct UIWhileInHomeScreen
         }
     }
 
+    void LoadAllTextures ()
+    {
+        LoadScoreFontAndSetIt();
+        LoadSnakeMascotTextureFromDiskAndSetIt();
+        LoadTitleScreenFromDiskAndSetIt();
+    }
+
     void DrawTheHomeScreen (RenderWindow& window)
     {
         window.draw(TitleScreenShape);
@@ -833,19 +840,6 @@ struct UIWhilePlaying
         }
     }
 
-    void MoveScoreBoardInTheScreenAndDrawThem (RenderWindow& window, Snake& snake)
-    {
-        if 
-        (
-            snake.SnakeHead.getPosition() != Vector2f(16, 16) && snake.SnakeHead.getPosition() != Vector2f(32, 16) && snake.SnakeHead.getPosition() != Vector2f(48, 16) && 
-            snake.SnakeFood.getPosition() != Vector2f(16, 16) && snake.SnakeFood.getPosition() != Vector2f(32, 16) && snake.SnakeFood.getPosition() != Vector2f(48, 16)    
-        ) 
-        {
-            window.draw(ScoreBoard);
-            window.draw(Score);
-        }
-    }
-
     void LoadTextureFromDiskOfScoreBoard ()
     {
         if (!HasScoreBoardTextureLoaded) 
@@ -881,10 +875,35 @@ struct UIWhilePlaying
             }
         }
     }
+
+    void MoveScoreBoardInTheScreenAndDrawThem (RenderWindow& window, Snake& snake)
+    {
+        if 
+        (
+            snake.SnakeHead.getPosition() != Vector2f(16, 16) && snake.SnakeHead.getPosition() != Vector2f(32, 16) && snake.SnakeHead.getPosition() != Vector2f(48, 16) && 
+            snake.SnakeFood.getPosition() != Vector2f(16, 16) && snake.SnakeFood.getPosition() != Vector2f(32, 16) && snake.SnakeFood.getPosition() != Vector2f(48, 16)    
+        ) 
+        {
+            window.draw(ScoreBoard);
+            window.draw(Score);
+        }
+    }
+
+    void LoadAllTextures ()
+    {
+        LoadTextureFromDiskOfScoreBoard();
+        LoadScoreFontAndSetIt();
+    }
 };
 
 struct UI 
 {
     UIWhilePlaying UiWhilePlaying;
     UIWhileInHomeScreen UiWhileInHomeScreen;
+
+    void LoadAllTexturesOfGame ()
+    {
+        UiWhileInHomeScreen.LoadAllTextures();
+        UiWhilePlaying.LoadAllTextures();
+    }
 };

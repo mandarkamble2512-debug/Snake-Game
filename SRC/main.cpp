@@ -20,11 +20,13 @@ using std::time;
 
 void GameLoop(RenderWindow& window, Event& event, Snake& snake, GameTime& gameTime, UI& ui, Vector2i& MoucePos,GameState& gameState)
 {
+
+    ui.LoadAllTexturesOfGame();
+    snake.LoadTexturesOfSnake();
     switch (gameState) 
     {
         case GameState::Playing:
             DrawScreenGrid(window);
-            snake.LoadTexturesOfSnake();
             ui.UiWhilePlaying.LoadScoreFontAndSetIt();
             ui.UiWhilePlaying.LoadTextureFromDiskOfScoreBoard();
 
